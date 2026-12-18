@@ -3,299 +3,609 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة إدارة الحضور والانصراف</title>
+  <title>نظام حضور الأساتذة</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #eef2f7;
-      --sidebar: #0b1930;
-      --sidebar-hover: rgba(56, 189, 248, 0.12);
+      --bg: #eef3f9;
+      --sidebar: #091830;
+      --sidebar-hover: rgba(56, 189, 248, 0.14);
       --card: rgba(255, 255, 255, 0.94);
-      --border: #dce3ee;
+      --border: #d9e2ef;
       --text: #0f172a;
       --muted: #64748b;
       --input: #f8fafc;
       --primary: #1d4ed8;
       --sky: #0284c7;
+      --navy: #091830;
       --gold: #d97706;
       --success: #059669;
       --danger: #dc2626;
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
     }
     body.dark {
-      --bg: #070e1b;
+      --bg: #070f1e;
       --sidebar: #040914;
-      --card: rgba(15, 27, 49, 0.92);
-      --border: #233350;
+      --card: rgba(15, 28, 52, 0.92);
+      --border: #223554;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --input: #0b1528;
+      --input: #0a1529;
       --primary: #3b82f6;
       --sky: #38bdf8;
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+      --shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
     }
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
     .hide { display: none !important; }
 
-    /* Login Screen */
+    /* =========================================
+       CLEAN MINIMAL QR SCAN SCREEN (?scan=1)
+    ========================================= */
+    #scanScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, #dbeafe 0%, #eff6ff 40%, #e2e8f0 100%);
+    }
+    body.dark #scanScreen {
+      background: radial-gradient(circle at top right, #172554 0%, #091830 55%, #040a14 100%);
+    }
+    .scan-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid rgba(29, 78, 216, 0.16);
+      backdrop-filter: blur(18px);
+      border-radius: 26px;
+      padding: 36px 26px;
+      box-shadow: 0 24px 60px rgba(9, 24, 48, 0.12);
+      text-align: center;
+    }
+    body.dark .scan-card {
+      border-color: rgba(56, 189, 248, 0.28);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+    }
+    .scan-spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid rgba(2, 132, 199, 0.2);
+      border-top-color: var(--sky);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 8px auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .scan-form-title {
+      margin: 0 0 18px;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .scan-field { text-align: right; margin-bottom: 12px; }
+    .scan-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .scan-field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+    }
+    .scan-field input:focus { border-color: var(--primary); }
+    .scan-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.25);
+    }
+    .scan-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .scan-err { color: var(--danger); font-size: 0.86rem; font-weight: 700; margin-top: 8px; min-height: 20px; }
+    .scan-icon-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 2.3rem;
+      margin-bottom: 18px;
+    }
+    .ic-ok { background: rgba(5, 150, 105, 0.14); color: var(--success); }
+    .ic-warn { background: rgba(217, 119, 6, 0.16); color: var(--gold); }
+    .ic-sky { background: rgba(2, 132, 199, 0.14); color: var(--sky); }
+    .ic-err { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
+    .scan-only-text {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.85;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* =========================================
+       ADMIN LOGIN
+    ========================================= */
     #loginScreen {
-      position: fixed; inset: 0; z-index: 200;
-      background: radial-gradient(circle at top right, #1e3a8a 0%, #0b1930 55%, #050a14 100%);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: radial-gradient(circle at top right, #1e3a8a 0%, #091830 55%, #040914 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
     .login-card {
-      width: 100%; max-width: 400px;
-      background: rgba(15, 27, 49, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      width: 100%;
+      max-width: 400px;
+      background: rgba(15, 28, 52, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       backdrop-filter: blur(16px);
-      border-radius: 24px; padding: 34px 28px; color: #f8fafc;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55); text-align: center;
+      border-radius: 24px;
+      padding: 34px 28px;
+      color: #f8fafc;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      text-align: center;
     }
     .login-logo {
-      width: 68px; height: 68px; border-radius: 20px;
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
       background: linear-gradient(135deg, #1d4ed8, #0284c7);
-      display: inline-grid; place-items: center; font-size: 1.8rem; margin-bottom: 14px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 1.8rem;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 24px rgba(2, 132, 199, 0.35);
     }
-    .login-card h1 { margin: 0; font-size: 1.4rem; }
+    .login-card h1 { margin: 0; font-size: 1.38rem; }
     .login-card p { margin: 6px 0 22px; color: #94a3b8; font-size: 0.9rem; }
     .login-card input {
-      width: 100%; padding: 12px 14px; margin-bottom: 12px;
-      border-radius: 12px; border: 1px solid #334155; background: #070e1b;
-      color: #fff; font-size: 0.96rem; outline: none;
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #070f1e;
+      color: #fff;
+      font-size: 0.96rem;
+      outline: none;
     }
     .login-card input:focus { border-color: #38bdf8; }
 
-    /* Layout */
+    /* =========================================
+       ADMIN LAYOUT
+    ========================================= */
     .app-shell { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 264px; flex-shrink: 0; background: var(--sidebar); color: #e2e8f0;
-      display: flex; flex-direction: column; padding: 20px 14px; position: sticky; top: 0; height: 100vh;
+      width: 264px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
     }
     .side-brand {
-      display: flex; align-items: center; gap: 12px; padding: 6px 8px 18px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16); margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      margin-bottom: 14px;
     }
     .side-brand-icon {
-      width: 44px; height: 44px; border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
       background: linear-gradient(135deg, #1d4ed8, #0284c7);
-      display: grid; place-items: center; color: #fff; font-size: 1.2rem; flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1.2rem;
+      flex-shrink: 0;
     }
-    .side-brand strong { font-size: 1rem; display: block; line-height: 1.3; }
+    .side-brand strong { font-size: 0.98rem; display: block; line-height: 1.3; }
     .side-brand small { color: #94a3b8; font-size: 0.78rem; }
     .nav-btn {
-      width: 100%; display: flex; align-items: center; gap: 12px;
-      padding: 12px 14px; border: none; border-radius: 12px; background: transparent;
-      color: #cbd5e1; font-size: 0.95rem; font-weight: 600; cursor: pointer;
-      text-align: right; margin-bottom: 4px; transition: 0.18s;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: right;
+      margin-bottom: 4px;
+      transition: 0.18s;
     }
     .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
-    .nav-btn.active { background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25);
+    }
     .nav-btn i { width: 20px; text-align: center; }
     .side-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
 
     .main-area { flex: 1; min-width: 0; padding: 20px 24px 40px; }
     .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 14px 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
     }
     .top-left { display: flex; align-items: center; gap: 12px; }
-    .top-left h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
-    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .top-left h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Mode Banner */
     .mode-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-      border-radius: 18px; padding: 18px 22px; margin-bottom: 20px;
-      border: 1px solid var(--border); box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
     .mode-banner.is-in { background: linear-gradient(135deg, rgba(5, 150, 105, 0.12), rgba(2, 132, 199, 0.08)); border-color: rgba(5, 150, 105, 0.35); }
     .mode-banner.is-out { background: linear-gradient(135deg, rgba(217, 119, 6, 0.16), rgba(220, 38, 38, 0.06)); border-color: rgba(217, 119, 6, 0.45); }
-    .mode-banner h3 { margin: 0; font-size: 1.12rem; display: flex; align-items: center; gap: 8px; }
+    .mode-banner h3 { margin: 0; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
     .mode-banner p { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
 
-    /* Buttons & Inputs */
     .btn {
-      padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 0.88rem; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: 0.15s;
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.15s;
     }
     .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff; border: none; }
     .btn-success { background: #059669; color: #fff; border: none; }
-    .btn-gold { background: #d97706; color: #fff; border: none; }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; border: none; }
     .btn-danger { background: #dc2626; color: #fff; border: none; }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
     .menu-toggle { display: none; }
 
     input, select, textarea {
-      padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--input); color: var(--text); font-size: 0.9rem; outline: none;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     textarea { width: 100%; resize: vertical; min-height: 76px; }
 
-    /* Cards & Grids */
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 14px; margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
     }
     .kpi {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px 18px; display: flex; justify-content: space-between; align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       box-shadow: var(--shadow);
     }
     .kpi small { color: var(--muted); font-size: 0.82rem; font-weight: 700; display: block; }
-    .kpi strong { font-size: 1.65rem; font-weight: 800; }
-    .kpi-icon {
-      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem;
-    }
+    .kpi strong { font-size: 1.62rem; font-weight: 800; }
+    .kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.18rem; }
 
     .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
     }
     .panel-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
       margin-bottom: 16px;
     }
-    .panel-head h3 { margin: 0; font-size: 1.06rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .panel-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
     .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .field label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
     .field input, .field select, .field textarea { width: 100%; }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; text-align: right; min-width: 720px; }
     th, td { padding: 12px 13px; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: middle; }
     th { background: rgba(29, 78, 216, 0.05); color: var(--muted); font-weight: 800; white-space: nowrap; }
     tbody tr:hover { background: rgba(2, 132, 199, 0.04); }
-    .badge {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; white-space: nowrap;
-    }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
     .b-ok { background: rgba(5, 150, 105, 0.14); color: var(--success); }
     .b-gold { background: rgba(217, 119, 6, 0.16); color: var(--gold); }
     .b-red { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
     .b-sky { background: rgba(2, 132, 199, 0.14); color: var(--sky); }
     .b-gray { background: rgba(100, 116, 139, 0.14); color: var(--muted); }
 
-    /* Teachers Cards */
     .teacher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
     .teacher-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .t-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .t-avatar {
-      width: 44px; height: 44px; border-radius: 12px;
-      background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff;
-      display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
     }
     .t-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
     .t-stat { background: var(--input); border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px; }
     .t-stat strong { display: block; font-size: 1rem; }
     .t-stat span { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
 
-    /* Sub-tabs */
     .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .subtab {
-      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--input); color: var(--muted); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
     }
     .subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Wall Poster */
-    .poster-preview {
-      max-width: 560px; margin: 0 auto; background: #fff; color: #0f172a;
-      border: 6px solid #0b1930; border-radius: 24px; padding: 34px 28px; text-align: center;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    /* =========================================
+       GORGEOUS QR SHOWCASE OVERLAY & POSTER
+    ========================================= */
+    #qrOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: radial-gradient(circle at top center, rgba(29, 78, 216, 0.35), rgba(4, 10, 22, 0.94));
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
-    .poster-header {
-      background: linear-gradient(135deg, #0b1930, #1d4ed8);
-      color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 22px;
+    .qr-showcase {
+      width: 100%;
+      max-width: 490px;
+      background: #ffffff;
+      color: #091830;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+      border: 4px solid #091830;
+      text-align: center;
     }
-    .poster-header h2 { margin: 0; font-size: 1.55rem; }
-    .poster-header p { margin: 6px 0 0; color: #bae6fd; font-size: 0.95rem; }
-    .qr-box {
-      display: inline-block; padding: 18px; background: #fff;
-      border: 3px solid #0284c7; border-radius: 18px; margin: 10px 0 18px;
+    .qr-showcase-head {
+      background: linear-gradient(135deg, #091830 0%, #1d4ed8 65%, #0284c7 100%);
+      color: #fff;
+      padding: 26px 22px 22px;
+      position: relative;
     }
-    .poster-steps {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      text-align: center; margin-top: 14px;
+    .qr-showcase-head::after {
+      content: "";
+      display: block;
+      width: 84px;
+      height: 4px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      margin: 14px auto 0;
     }
-    .p-step { background: #f1f5f9; border-radius: 12px; padding: 12px 8px; font-size: 0.84rem; font-weight: 700; }
-    .p-step i { color: #1d4ed8; font-size: 1.25rem; display: block; margin-bottom: 6px; }
+    .qr-showcase-head h2 { margin: 0; font-size: 1.48rem; font-weight: 800; }
+    .qr-showcase-head p { margin: 6px 0 0; font-size: 0.94rem; color: #bae6fd; font-weight: 600; }
+    .qr-showcase-body { padding: 28px 24px 22px; }
+    .qr-frame {
+      display: inline-block;
+      padding: 18px;
+      background: #fff;
+      border-radius: 22px;
+      border: 3px solid #0284c7;
+      box-shadow: 0 14px 36px rgba(2, 132, 199, 0.18);
+    }
+    .qr-caption {
+      margin: 18px 0 6px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #091830;
+    }
+    .qr-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 14px 20px 22px;
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+    }
 
-    /* Modal */
+    /* Modals & Toast */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); z-index: 120;
-      display: flex; align-items: center; justify-content: center; padding: 18px;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
     }
     .modal-box {
-      width: 100%; max-width: 960px; max-height: 90vh; overflow-y: auto;
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
-      padding: 22px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
     }
     .modal-sm { max-width: 480px; }
 
-    /* Toast */
     #toast {
-      position: fixed; bottom: 22px; left: 22px; z-index: 300;
-      background: #0b1930; color: #fff; padding: 12px 18px; border-radius: 12px;
-      border-right: 4px solid #38bdf8; font-weight: 700; font-size: 0.9rem;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      z-index: 300;
+      background: #091830;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border-right: 4px solid #38bdf8;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
 
-    /* Responsive */
     @media (max-width: 960px) {
       .sidebar { position: fixed; right: -280px; top: 0; z-index: 100; transition: right 0.25s; }
       .sidebar.open { right: 0; }
       .menu-toggle { display: inline-flex; }
       .main-area { padding: 14px; }
-      .poster-steps { grid-template-columns: 1fr; }
     }
 
-    /* Print Header (hidden on screen) */
-    .print-header { display: none; text-align: center; margin-bottom: 18px; border-bottom: 2px solid #0b1930; padding-bottom: 10px; }
+    .print-header { display: none; text-align: center; margin-bottom: 18px; border-bottom: 2px solid #091830; padding-bottom: 10px; }
 
-    /* Print Mode */
     @media print {
       body { background: #fff !important; color: #000 !important; }
-      .sidebar, .topbar, .no-print, #toast, .mode-banner, #loginScreen { display: none !important; }
+      .sidebar, .topbar, .no-print, #toast, .mode-banner, #loginScreen, #scanScreen { display: none !important; }
       .main-area { padding: 0 !important; }
       .panel { box-shadow: none !important; border: 1px solid #cbd5e1 !important; background: #fff !important; }
       .print-header { display: block !important; }
       .table-wrap { overflow: visible !important; border: none !important; }
       table { min-width: 100% !important; font-size: 11px !important; }
       th, td { border: 1px solid #cbd5e1 !important; padding: 6px !important; color: #000 !important; }
-      body.print-poster .tab-section { display: none !important; }
-      body.print-poster #tab-qr { display: block !important; }
-      body.print-poster .qr-controls, body.print-poster .print-header { display: none !important; }
-      body.print-poster .poster-preview { border: 6px solid #0b1930 !important; box-shadow: none !important; max-width: 100% !important; }
-      body.print-teacher .app-shell { display: none !important; }
-      body.print-teacher #teacherModal {
-        position: static !important; background: #fff !important; padding: 0 !important; display: block !important;
+
+      body.print-poster .app-shell, body.print-poster .print-header { display: none !important; }
+      body.print-poster #qrOverlay {
+        position: static !important;
+        background: #fff !important;
+        backdrop-filter: none !important;
+        display: flex !important;
+        padding: 36px 0 !important;
       }
-      body.print-teacher #teacherModal .modal-box {
-        max-width: 100% !important; max-height: none !important; border: none !important; box-shadow: none !important;
-      }
+      body.print-poster .qr-showcase { box-shadow: none !important; max-width: 540px !important; border: 6px solid #091830 !important; }
+      body.print-poster .qr-actions { display: none !important; }
+
+      body.print-teacher .app-shell, body.print-teacher #qrOverlay { display: none !important; }
+      body.print-teacher #teacherModal { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+      body.print-teacher #teacherModal .modal-box { max-width: 100% !important; max-height: none !important; border: none !important; box-shadow: none !important; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Login Screen -->
-  <div id="loginScreen">
+  <!-- =================================================
+       1. MINIMAL QR SCAN SCREEN (SHOWN ON ?scan=1 ONLY)
+  ================================================== -->
+  <div id="scanScreen" class="hide">
+    <div class="scan-card">
+      <div id="scanLoading">
+        <div class="scan-spinner"></div>
+        <p style="margin:0;color:var(--muted);font-weight:700;">جاري التحقق...</p>
+      </div>
+
+      <div id="scanRegister" class="hide">
+        <h2 class="scan-form-title">تسجيل بيانات الأستاذ</h2>
+        <div class="scan-field">
+          <label>الاسم الكامل *</label>
+          <input type="text" id="regName" placeholder="أدخل اسمك الكامل" autocomplete="name">
+        </div>
+        <div class="scan-field">
+          <label>رقم الهاتف *</label>
+          <input type="tel" id="regPhone" placeholder="مثال: 07701234567" inputmode="tel">
+        </div>
+        <div class="scan-field">
+          <label>المادة / القسم</label>
+          <input type="text" id="regSubject" placeholder="مثال: اللغة الإنجليزية">
+        </div>
+        <button class="scan-btn" id="saveRegBtn" onclick="saveTeacherFromScan()">حفظ البيانات</button>
+        <div class="scan-err" id="regError"></div>
+      </div>
+
+      <div id="scanMessage" class="hide">
+        <div class="scan-icon-circle ic-ok" id="scanMsgIcon"><i class="fa-solid fa-check"></i></div>
+        <p class="scan-only-text" id="scanMsgText"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================
+       2. ADMIN LOGIN SCREEN
+  ================================================== -->
+  <div id="loginScreen" class="hide">
     <div class="login-card">
       <div class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
-      <h1 id="loginInstTitle">لوحة إدارة الحضور</h1>
-      <p>الدخول مخصص للإدارة فقط</p>
+      <h1 id="loginInstTitle">معهد كامبريدج البريطاني</h1>
+      <p>لوحة إدارة الحضور والانصراف</p>
       <input type="text" id="loginUser" placeholder="اسم المستخدم" autocomplete="username">
       <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password">
       <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="attemptLogin()">
@@ -305,7 +615,9 @@
     </div>
   </div>
 
-  <!-- Main App -->
+  <!-- =================================================
+       3. ADMIN DASHBOARD
+  ================================================== -->
   <div class="app-shell hide" id="appShell">
     <aside class="sidebar" id="sidebar">
       <div class="side-brand">
@@ -328,12 +640,15 @@
       <button class="nav-btn" data-tab="archive" onclick="switchTab('archive', this)">
         <i class="fa-solid fa-box-archive"></i> الأرشيف والتقارير
       </button>
-      <button class="nav-btn" data-tab="qr" onclick="switchTab('qr', this)">
-        <i class="fa-solid fa-qrcode"></i> باركود الحائط
-      </button>
       <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">
         <i class="fa-solid fa-gear"></i> الإعدادات
       </button>
+
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.16);">
+        <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="openQrOverlay()">
+          <i class="fa-solid fa-qrcode"></i> توليد باركود
+        </button>
+      </div>
 
       <div class="side-footer">
         <button class="nav-btn" onclick="logout()" style="color:#f87171;">
@@ -354,6 +669,7 @@
           </div>
         </div>
         <div class="top-actions">
+          <button class="btn btn-primary" onclick="openQrOverlay()"><i class="fa-solid fa-qrcode"></i> توليد باركود</button>
           <button class="btn" onclick="refreshAllData()"><i class="fa-solid fa-rotate"></i> تحديث</button>
           <button class="btn" id="themeBtn" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
         </div>
@@ -364,7 +680,7 @@
         <p id="printSub" style="margin:4px 0 0;color:#475569;"></p>
       </div>
 
-      <!-- Global Live Mode Banner -->
+      <!-- Scan Mode Toggle Banner -->
       <div class="mode-banner is-in" id="modeBanner">
         <div>
           <h3 id="modeTitle"><i class="fa-solid fa-circle-dot" style="color:var(--success);"></i> وضع الباركود الحالي: تسجيل حضور</h3>
@@ -486,7 +802,7 @@
           </div>
           <div class="field" style="margin-top:12px;">
             <label>سبب الإجازة *</label>
-            <textarea id="leaveReason" placeholder="اكتب سبب الإجازة بالتفصيل ليظهر في سجل الأستاذ والتقرير الشهري..."></textarea>
+            <textarea id="leaveReason" placeholder="اكتب سبب الإجازة ليظهر في سجل الأستاذ والتقرير الشهري..."></textarea>
           </div>
           <button class="btn btn-primary" style="margin-top:12px;" onclick="submitLeave()">
             <i class="fa-solid fa-check"></i> حفظ الإجازة واحتسابها للأستاذ
@@ -524,7 +840,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: ARCHIVE & REPORTS -->
+      <!-- TAB 4: ARCHIVE -->
       <section class="tab-section hide" id="tab-archive">
         <div class="kpi-grid" id="archiveKpis"></div>
 
@@ -556,39 +872,7 @@
         </div>
       </section>
 
-      <!-- TAB 5: WALL QR POSTER -->
-      <section class="tab-section hide" id="tab-qr">
-        <div class="panel qr-controls no-print">
-          <div class="panel-head">
-            <h3><i class="fa-solid fa-sliders"></i> إعداد رابط باركود الحائط</h3>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
-            <div class="field" style="flex:1;min-width:260px;">
-              <label>رابط صفحة المسح (checkin.html)</label>
-              <input type="text" id="qrUrlInput" placeholder="https://username.github.io/attendance/checkin.html">
-            </div>
-            <button class="btn btn-primary" onclick="generateQR()"><i class="fa-solid fa-wand-magic-sparkles"></i> توليد الباركود</button>
-            <button class="btn btn-success" onclick="printPoster()"><i class="fa-solid fa-print"></i> طباعة بوستر الحائط (A4)</button>
-          </div>
-        </div>
-
-        <div class="poster-preview">
-          <div class="poster-header">
-            <h2 id="posterInstName">معهد كامبريدج البريطاني</h2>
-            <p>بوابة تسجيل حضور وانصراف الأساتذة الذكية</p>
-          </div>
-          <div style="font-weight:800;font-size:1.15rem;color:#0b1930;">امسح الباركود بكاميرا هاتفك</div>
-          <div class="qr-box"><div id="qrcode"></div></div>
-          <div style="font-size:0.86rem;color:#475569;direction:ltr;" id="qrUrlDisplay"></div>
-          <div class="poster-steps">
-            <div class="p-step"><i class="fa-solid fa-camera"></i>1. وجّه كاميرا الهاتف نحو الباركود</div>
-            <div class="p-step"><i class="fa-solid fa-id-card"></i>2. أول مرة فقط: أدخل بياناتك واحفظها</div>
-            <div class="p-step"><i class="fa-solid fa-circle-check"></i>3. عند المسح التالي يُسجّل الحضور أو الخروج</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 6: SETTINGS -->
+      <!-- TAB 5: SETTINGS -->
       <section class="tab-section hide" id="tab-settings">
         <div class="panel">
           <div class="panel-head"><h3><i class="fa-solid fa-building"></i> الإعدادات العامة وأوقات الدوام</h3></div>
@@ -596,10 +880,6 @@
             <div class="field">
               <label>اسم المعهد / المؤسسة</label>
               <input type="text" id="setInstName">
-            </div>
-            <div class="field">
-              <label>رمز إعادة ضبط هاتف الأستاذ (PIN)</label>
-              <input type="text" id="setResetPin">
             </div>
             <div class="field">
               <label>بداية الحضور الطبيعي</label>
@@ -635,7 +915,7 @@
           <div class="panel-head"><h3><i class="fa-solid fa-key"></i> بيانات دخول الأدمن</h3></div>
           <div class="form-grid">
             <div class="field">
-              <label>اسم المستخدم الجديد</label>
+              <label>اسم المستخدم</label>
               <input type="text" id="setAdminUser">
             </div>
             <div class="field">
@@ -650,6 +930,29 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- =================================================
+       4. BEAUTIFUL FULL-SCREEN QR CODE OVERLAY
+  ================================================== -->
+  <div id="qrOverlay" class="hide" onclick="if(event.target === this) closeQrOverlay()">
+    <div class="qr-showcase">
+      <div class="qr-showcase-head">
+        <h2 id="qrOverlayInst">معهد كامبريدج البريطاني</h2>
+        <p>بوابة تسجيل الحضور والانصراف</p>
+      </div>
+      <div class="qr-showcase-body">
+        <div class="qr-frame">
+          <div id="qrOverlayBox"></div>
+        </div>
+        <div class="qr-caption">امسح الباركود بكاميرا هاتفك</div>
+      </div>
+      <div class="qr-actions">
+        <button class="btn btn-primary" onclick="printQrPoster()"><i class="fa-solid fa-print"></i> طباعة A4</button>
+        <button class="btn btn-success" onclick="downloadQrPng()"><i class="fa-solid fa-download"></i> حفظ صورة</button>
+        <button class="btn" onclick="closeQrOverlay()"><i class="fa-solid fa-xmark"></i> إغلاق</button>
+      </div>
+    </div>
   </div>
 
   <!-- Teacher Personal Record Modal -->
@@ -718,7 +1021,8 @@
     const CONFIG = {
       FIREBASE_URL: "https://finger-42eb4-default-rtdb.firebaseio.com",
       FIREBASE_AUTH: "",
-      SESSION_KEY: "cambridge_admin_session_v2",
+      PROFILE_KEY: "cambridge_teacher_profile_v2",
+      SESSION_KEY: "cambridge_admin_session_v3",
       THEME_KEY: "cambridge_theme"
     };
 
@@ -731,11 +1035,14 @@
       normalOutEnd: "20:00"
     };
 
+    const params = new URLSearchParams(window.location.search);
+    const IS_SCAN_VIEW = params.has("scan");
+    const IS_RESET_SCAN = params.get("reset") === "1";
+
     let state = {
       settings: {
         instituteName: "معهد كامبريدج البريطاني",
         scanMode: "checkin",
-        resetPin: "1234",
         schedule: { ...DEFAULT_SCHEDULE },
         admin: null
       },
@@ -747,12 +1054,12 @@
     };
 
     let selectedDate = "";
-    let qrInstance = null;
 
     function fbUrl(path) {
+      const base = CONFIG.FIREBASE_URL.replace(/\/+$/, "");
       const clean = path.replace(/^\/+/, "");
       const q = CONFIG.FIREBASE_AUTH ? `?auth=${encodeURIComponent(CONFIG.FIREBASE_AUTH)}` : "";
-      return `${CONFIG.FIREBASE_URL}/${clean}.json${q}`;
+      return `${base}/${clean}.json${q}`;
     }
     async function fbGet(path) {
       const r = await fetch(fbUrl(path));
@@ -778,6 +1085,21 @@
       if (!r.ok) throw new Error("DELETE failed");
     }
 
+    async function getServerEpochMs() {
+      try {
+        const res = await fetch(fbUrl("meta/ping"), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ".sv": "timestamp" })
+        });
+        if (res.ok) {
+          const val = await res.json();
+          if (typeof val === "number" && val > 1700000000000) return val;
+        }
+      } catch (e) {}
+      return Date.now();
+    }
+
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, ch => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -785,28 +1107,37 @@
     }
 
     async function sha256(text) {
+      if (!window.crypto || !crypto.subtle) {
+        throw new Error("HTTPS_REQUIRED");
+      }
       const enc = new TextEncoder().encode(text);
       const buf = await crypto.subtle.digest("SHA-256", enc);
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    function getBaghdadNow() {
+    function getBaghdadParts(epochMs) {
       const parts = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Baghdad",
         year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", hour12: false
-      }).formatToParts(new Date());
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).formatToParts(new Date(epochMs));
       const m = {};
       parts.forEach(p => m[p.type] = p.value);
       let h = parseInt(m.hour, 10);
       if (h === 24) h = 0;
       const hm = `${String(h).padStart(2, "0")}:${m.minute}`;
-      return { dateStr: `${m.year}-${m.month}-${m.day}`, monthStr: `${m.year}-${m.month}`, hm, totalMin: h * 60 + parseInt(m.minute, 10) };
+      return {
+        dateStr: `${m.year}-${m.month}-${m.day}`,
+        monthStr: `${m.year}-${m.month}`,
+        hm,
+        hms: `${hm}:${m.second}`,
+        totalMin: h * 60 + parseInt(m.minute, 10)
+      };
     }
 
     function parseHM(hm) {
       if (!hm) return 0;
-      const [h, m] = hm.split(":").map(Number);
+      const [h, m] = String(hm).split(":").map(Number);
       return (h || 0) * 60 + (m || 0);
     }
 
@@ -827,6 +1158,22 @@
       if (h === 0) return `${r} د`;
       if (r === 0) return `${h} س`;
       return `${h} س ${r} د`;
+    }
+
+    function classifyCheckIn(totalMin, sch) {
+      const normalEnd = parseHM(sch.normalInEnd);
+      const lateEnd = parseHM(sch.lateInEnd);
+      if (totalMin <= normalEnd) return { status: "حضور طبيعي", lateMinutes: 0 };
+      if (totalMin <= lateEnd) return { status: "متأخر", lateMinutes: totalMin - normalEnd };
+      return { status: "غياب", lateMinutes: 0 };
+    }
+
+    function classifyCheckOut(totalMin, sch) {
+      const outStart = parseHM(sch.normalOutStart);
+      const outEnd = parseHM(sch.normalOutEnd);
+      if (totalMin < outStart) return { status: "خروج مبكر", earlyMinutes: outStart - totalMin, overtimeMinutes: 0 };
+      if (totalMin <= outEnd) return { status: "خروج طبيعي", earlyMinutes: 0, overtimeMinutes: 0 };
+      return { status: "عمل إضافي", earlyMinutes: 0, overtimeMinutes: totalMin - outEnd };
     }
 
     function statusBadge(st) {
@@ -868,16 +1215,179 @@
       return out;
     }
 
-    function classifyCheckOut(totalMin) {
-      const s = state.settings.schedule;
-      const outStart = parseHM(s.normalOutStart);
-      const outEnd = parseHM(s.normalOutEnd);
-      if (totalMin < outStart) return { status: "خروج مبكر", earlyMinutes: outStart - totalMin, overtimeMinutes: 0 };
-      if (totalMin <= outEnd) return { status: "خروج طبيعي", earlyMinutes: 0, overtimeMinutes: 0 };
-      return { status: "عمل إضافي", earlyMinutes: 0, overtimeMinutes: totalMin - outEnd };
+    /* =========================================
+       CLEAN MINIMAL QR SCAN FLOW (?scan=1)
+    ========================================= */
+    function showScanPane(id) {
+      ["scanLoading", "scanRegister", "scanMessage"].forEach(sec => {
+        document.getElementById(sec).classList.toggle("hide", sec !== id);
+      });
     }
 
-    // Auth
+    function showScanMessage(text, iconClass, circleClass) {
+      const circle = document.getElementById("scanMsgIcon");
+      circle.className = `scan-icon-circle ${circleClass || "ic-ok"}`;
+      circle.innerHTML = `<i class="fa-solid ${iconClass || "fa-check"}"></i>`;
+      document.getElementById("scanMsgText").textContent = text;
+      showScanPane("scanMessage");
+    }
+
+    async function runScanFlow() {
+      document.getElementById("scanScreen").classList.remove("hide");
+      showScanPane("scanLoading");
+
+      if (IS_RESET_SCAN) {
+        localStorage.removeItem(CONFIG.PROFILE_KEY);
+        showScanPane("scanRegister");
+        return;
+      }
+
+      const raw = localStorage.getItem(CONFIG.PROFILE_KEY);
+      if (!raw) {
+        showScanPane("scanRegister");
+        return;
+      }
+
+      let profile = null;
+      try {
+        profile = JSON.parse(raw);
+        if (!profile || !profile.id) throw new Error("invalid");
+      } catch (e) {
+        localStorage.removeItem(CONFIG.PROFILE_KEY);
+        showScanPane("scanRegister");
+        return;
+      }
+
+      try {
+        const [epoch, settings, teacherData] = await Promise.all([
+          getServerEpochMs(),
+          fbGet("settings").catch(() => null),
+          fbGet(`teachers/${profile.id}`).catch(() => null)
+        ]);
+
+        const sch = { ...DEFAULT_SCHEDULE, ...((settings && settings.schedule) || {}) };
+        const mode = (settings && settings.scanMode === "checkout") ? "checkout" : "checkin";
+        const teacherName = (teacherData && teacherData.name) ? teacherData.name : profile.name;
+        const teacherSubject = (teacherData && teacherData.subject) ? teacherData.subject : (profile.subject || "");
+        const now = getBaghdadParts(epoch);
+        const path = `attendance/${now.dateStr}/${profile.id}`;
+        const existing = await fbGet(path);
+
+        if (existing && (existing.status === "إجازة" || existing.leaveId)) {
+          showScanMessage(`لديك إجازة مسجلة اليوم يا أستاذ ${teacherName}`, "fa-calendar-check", "ic-sky");
+          return;
+        }
+
+        if (mode === "checkout") {
+          if (existing && existing.checkOut) {
+            showScanMessage(`تم تسجيل خروجك مسبقاً يا أستاذ ${teacherName} في الساعة ${fmt12(existing.checkOut)}`, "fa-circle-info", "ic-warn");
+            return;
+          }
+          const outClass = classifyCheckOut(now.totalMin, sch);
+          const workMinutes = (existing && existing.checkIn) ? Math.max(0, now.totalMin - parseHM(existing.checkIn)) : 0;
+          const patchData = {
+            id: profile.id,
+            name: teacherName,
+            phone: profile.phone,
+            subject: teacherSubject,
+            date: now.dateStr,
+            checkOut: now.hm,
+            checkOutSec: now.hms,
+            checkOutStatus: outClass.status,
+            earlyMinutes: outClass.earlyMinutes,
+            overtimeMinutes: outClass.overtimeMinutes,
+            workMinutes,
+            noCheckIn: !(existing && existing.checkIn),
+            updatedAt: epoch
+          };
+          if (!(existing && existing.status)) patchData.status = "غير مسجل دخول";
+          await fbPatch(path, patchData);
+          showScanMessage(`تم تسجيل خروجك يا أستاذ ${teacherName} في الساعة ${fmt12(now.hm)}`, "fa-right-from-bracket", "ic-sky");
+          return;
+        }
+
+        if (existing && existing.checkIn) {
+          showScanMessage(`تم تسجيل حضورك مسبقاً يا أستاذ ${teacherName} في الساعة ${fmt12(existing.checkIn)}`, "fa-circle-info", "ic-warn");
+          return;
+        }
+
+        const inClass = classifyCheckIn(now.totalMin, sch);
+        const record = {
+          id: profile.id,
+          name: teacherName,
+          phone: profile.phone,
+          subject: teacherSubject,
+          date: now.dateStr,
+          checkIn: now.hm,
+          checkInSec: now.hms,
+          checkInStatus: inClass.status,
+          status: inClass.status,
+          lateMinutes: inClass.lateMinutes,
+          checkOut: "",
+          checkOutSec: "",
+          checkOutStatus: "",
+          earlyMinutes: 0,
+          overtimeMinutes: 0,
+          workMinutes: 0,
+          leaveId: "",
+          leaveType: "",
+          leaveReason: "",
+          source: "qr",
+          updatedAt: epoch
+        };
+        await fbPut(path, record);
+
+        const icColor = inClass.status === "حضور طبيعي" ? "ic-ok" : (inClass.status === "متأخر" ? "ic-warn" : "ic-err");
+        showScanMessage(`تم تسجيل حضورك يا أستاذ ${teacherName} في الساعة ${fmt12(now.hm)}`, "fa-check", icColor);
+      } catch (e) {
+        showScanMessage("تعذر الاتصال بقاعدة البيانات", "fa-triangle-exclamation", "ic-err");
+      }
+    }
+
+    async function saveTeacherFromScan() {
+      const name = document.getElementById("regName").value.trim();
+      const phoneRaw = document.getElementById("regPhone").value.trim();
+      const subject = document.getElementById("regSubject").value.trim();
+      const phone = phoneRaw.replace(/\D/g, "");
+      const err = document.getElementById("regError");
+      err.textContent = "";
+
+      if (!name || phone.length < 7) {
+        err.textContent = "يرجى إدخال الاسم الكامل ورقم هاتف صحيح";
+        return;
+      }
+
+      const btn = document.getElementById("saveRegBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+
+      try {
+        const epoch = await getServerEpochMs();
+        const existingTeacher = await fbGet(`teachers/${phone}`).catch(() => null);
+        const profile = {
+          id: phone,
+          name,
+          phone,
+          subject: subject || (existingTeacher && existingTeacher.subject) || "",
+          notes: (existingTeacher && existingTeacher.notes) || "",
+          active: true,
+          createdAt: (existingTeacher && existingTeacher.createdAt) ? existingTeacher.createdAt : epoch,
+          updatedAt: epoch
+        };
+        await fbPut(`teachers/${phone}`, profile);
+        localStorage.setItem(CONFIG.PROFILE_KEY, JSON.stringify({ id: phone, name, phone, subject: profile.subject }));
+        showScanMessage(`تم حفظ بياناتك بنجاح يا أستاذ ${name}`, "fa-check", "ic-ok");
+      } catch (e) {
+        err.textContent = "تعذر حفظ البيانات، تأكد من الاتصال بالإنترنت";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ البيانات";
+      }
+    }
+
+    /* =========================================
+       ADMIN AUTH & BOOTSTRAP
+    ========================================= */
     async function attemptLogin() {
       const u = document.getElementById("loginUser").value.trim();
       const p = document.getElementById("loginPass").value;
@@ -901,7 +1411,11 @@
         sessionStorage.setItem(CONFIG.SESSION_KEY, u);
         enterApp();
       } catch (e) {
-        err.textContent = "تعذر التحقق من قاعدة البيانات. تأكد من الاتصال وصلاحيات Firebase.";
+        if (e && e.message === "HTTPS_REQUIRED") {
+          err.textContent = "يرجى فتح الصفحة عبر رابط https (مثل GitHub Pages)";
+        } else {
+          err.textContent = "تعذر التحقق من قاعدة البيانات";
+        }
       }
     }
 
@@ -913,7 +1427,7 @@
     async function enterApp() {
       document.getElementById("loginScreen").classList.add("hide");
       document.getElementById("appShell").classList.remove("hide");
-      const now = getBaghdadNow();
+      const now = getBaghdadParts(Date.now());
       selectedDate = now.dateStr;
       document.getElementById("dailyDate").value = now.dateStr;
       document.getElementById("leaveStart").value = now.dateStr;
@@ -923,17 +1437,13 @@
       document.getElementById("teacherStatsMonth").value = now.monthStr;
       document.getElementById("tmMonth").value = now.monthStr;
 
-      const defaultQrUrl = location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "checkin.html");
-      document.getElementById("qrUrlInput").value = defaultQrUrl.startsWith("http") ? defaultQrUrl : "";
-
       await refreshAllData();
-      if (document.getElementById("qrUrlInput").value) generateQR();
       setInterval(updateClock, 15000);
       updateClock();
     }
 
     function updateClock() {
-      const n = getBaghdadNow();
+      const n = getBaghdadParts(Date.now());
       document.getElementById("liveClockAdmin").textContent = `توقيت بغداد: ${n.dateStr} — ${fmt12(n.hm)}`;
     }
 
@@ -946,7 +1456,6 @@
           state.settings = {
             instituteName: settings.instituteName || "معهد كامبريدج البريطاني",
             scanMode: settings.scanMode === "checkout" ? "checkout" : "checkin",
-            resetPin: settings.resetPin || "1234",
             schedule: { ...DEFAULT_SCHEDULE, ...(settings.schedule || {}) },
             admin: settings.admin || null
           };
@@ -971,7 +1480,7 @@
     function syncBranding() {
       const n = state.settings.instituteName;
       document.getElementById("sideInstName").textContent = n;
-      document.getElementById("posterInstName").textContent = n;
+      document.getElementById("qrOverlayInst").textContent = n;
       document.getElementById("printInstName").textContent = n;
       document.getElementById("loginInstTitle").textContent = n;
     }
@@ -1002,7 +1511,7 @@
         await fbPut("settings/scanMode", next);
         state.settings.scanMode = next;
         syncModeBanner();
-        toast(next === "checkout" ? "تم تفعيل وضع تسجيل الخروج لكل من يمسح الآن" : "تم تفعيل وضع تسجيل الحضور");
+        toast(next === "checkout" ? "تم تفعيل وضع تسجيل الخروج" : "تم تفعيل وضع تسجيل الحضور");
       } catch (e) {
         toast("تعذر تغيير الوضع");
       }
@@ -1018,13 +1527,72 @@
         teachers: "دليل الأساتذة وسجلاتهم الخاصة",
         leaves: "إدارة الإجازات والأسباب",
         archive: "الأرشيف الشهري والتقارير المفصلة",
-        qr: "باركود الحائط الجاهز للطباعة",
         settings: "إعدادات النظام والأوقات"
       };
       document.getElementById("pageTitle").textContent = titles[tab] || "";
       document.getElementById("sidebar").classList.remove("open");
     }
 
+    /* =========================================
+       SAME-PAGE QR GENERATOR OVERLAY
+    ========================================= */
+    function getScanTargetUrl() {
+      const base = window.location.href.split("?")[0].split("#")[0];
+      return `${base}?scan=1`;
+    }
+
+    function openQrOverlay() {
+      const box = document.getElementById("qrOverlayBox");
+      box.innerHTML = "";
+      document.getElementById("qrOverlayInst").textContent = state.settings.instituteName;
+      new QRCode(box, {
+        text: getScanTargetUrl(),
+        width: 260,
+        height: 260,
+        colorDark: "#091830",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      document.getElementById("qrOverlay").classList.remove("hide");
+      document.getElementById("sidebar").classList.remove("open");
+    }
+
+    function closeQrOverlay() {
+      document.getElementById("qrOverlay").classList.add("hide");
+    }
+
+    function downloadQrPng() {
+      const box = document.getElementById("qrOverlayBox");
+      const canvas = box.querySelector("canvas");
+      const img = box.querySelector("img");
+      let dataUrl = "";
+      if (canvas) dataUrl = canvas.toDataURL("image/png");
+      else if (img && img.src) dataUrl = img.src;
+      if (!dataUrl) { toast("تعذر تحميل صورة الباركود"); return; }
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = "attendance_qr.png";
+      a.click();
+    }
+
+    function printQrPoster() {
+      document.body.classList.add("print-poster");
+      window.print();
+    }
+
+    function printSection(subtitle) {
+      document.getElementById("printSub").textContent = `${subtitle} | تاريخ الطباعة: ${getBaghdadParts(Date.now()).dateStr}`;
+      document.body.classList.remove("print-poster", "print-teacher");
+      window.print();
+    }
+
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("print-poster", "print-teacher");
+    });
+
+    /* =========================================
+       DAILY LOG
+    ========================================= */
     function populateTeacherSelects() {
       const list = Object.values(state.teachers).sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
       const opts = list.map(t => `<option value="${esc(t.id)}">${esc(t.name)} (${esc(t.phone)})</option>`).join("");
@@ -1033,14 +1601,13 @@
       document.getElementById("archiveTeacherFilter").innerHTML = `<option value="">جميع الأساتذة</option>` + opts;
     }
 
-    // DAILY
     function getDailyRows(dateStr) {
       const dayObj = state.attendance[dateStr] || {};
       return Object.values(dayObj).sort((a, b) => (a.checkIn || "99:99").localeCompare(b.checkIn || "99:99"));
     }
 
     function renderDaily() {
-      selectedDate = document.getElementById("dailyDate").value || getBaghdadNow().dateStr;
+      selectedDate = document.getElementById("dailyDate").value || getBaghdadParts(Date.now()).dateStr;
       const q = document.getElementById("dailySearch").value.trim().toLowerCase();
       const sf = document.getElementById("dailyStatusFilter").value;
       const all = getDailyRows(selectedDate);
@@ -1093,10 +1660,10 @@
     }
 
     async function manualCheckout(dateStr, teacherId) {
-      const n = getBaghdadNow();
+      const n = getBaghdadParts(Date.now());
       const rec = (state.attendance[dateStr] || {})[teacherId];
       if (!rec) return;
-      const out = classifyCheckOut(n.totalMin);
+      const out = classifyCheckOut(n.totalMin, state.settings.schedule);
       const workMinutes = rec.checkIn ? Math.max(0, n.totalMin - parseHM(rec.checkIn)) : 0;
       const patch = {
         checkOut: n.hm, checkOutStatus: out.status,
@@ -1131,18 +1698,17 @@
       if (!missing.length) { toast("جميع الأساتذة لديهم سجل لهذا اليوم"); return; }
       if (!confirm(`سيتم تسجيل (${missing.length}) أستاذ غير مسجلين كغياب في تاريخ ${d}. متابعة؟`)) return;
       try {
-        const updates = {};
-        if (!state.attendance[d]) state.attendance[d] = {};
-        for (const t of missing) {
-          const rec = {
+        const patchPayload = {};
+        missing.forEach(t => {
+          patchPayload[t.id] = {
             id: t.id, name: t.name, phone: t.phone, subject: t.subject || "", date: d,
             checkIn: "", checkInStatus: "غياب", status: "غياب", lateMinutes: 0,
             checkOut: "", checkOutStatus: "", earlyMinutes: 0, overtimeMinutes: 0, workMinutes: 0,
             leaveId: "", leaveType: "", leaveReason: "", source: "admin", updatedAt: Date.now()
           };
-          await fbPut(`attendance/${d}/${t.id}`, rec);
-          state.attendance[d][t.id] = rec;
-        }
+        });
+        await fbPatch(`attendance/${d}`, patchPayload);
+        state.attendance[d] = { ...(state.attendance[d] || {}), ...patchPayload };
         renderDaily();
         renderArchive();
         renderTeachers();
@@ -1162,7 +1728,9 @@
         rows);
     }
 
-    // TEACHERS
+    /* =========================================
+       TEACHERS & PERSONAL RECORDS
+    ========================================= */
     function computeTeacherStats(teacherId, monthStr) {
       let present = 0, late = 0, absent = 0, leave = 0, earlyOut = 0, lateMin = 0, otMin = 0, workMin = 0;
       Object.entries(state.attendance).forEach(([date, recs]) => {
@@ -1182,7 +1750,7 @@
 
     function renderTeachers() {
       const q = document.getElementById("teacherSearch").value.trim().toLowerCase();
-      const month = document.getElementById("teacherStatsMonth").value || getBaghdadNow().monthStr;
+      const month = document.getElementById("teacherStatsMonth").value || getBaghdadParts(Date.now()).monthStr;
       const list = Object.values(state.teachers)
         .filter(t => !q || (t.name || "").toLowerCase().includes(q) || (t.id || "").includes(q) || (t.subject || "").toLowerCase().includes(q))
         .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
@@ -1198,13 +1766,11 @@
         const initial = (t.name || "أ").trim().charAt(0);
         return `
           <div class="teacher-card">
-            <div class="t-head">
-              <div style="display:flex;gap:10px;align-items:center;">
-                <div class="t-avatar">${esc(initial)}</div>
-                <div>
-                  <strong style="font-size:1rem;">${esc(t.name)}</strong>
-                  <div style="font-size:0.8rem;color:var(--muted);">${esc(t.subject || "—")} | ${esc(t.phone)}</div>
-                </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <div class="t-avatar">${esc(initial)}</div>
+              <div>
+                <strong style="font-size:1rem;">${esc(t.name)}</strong>
+                <div style="font-size:0.8rem;color:var(--muted);">${esc(t.subject || "—")} | ${esc(t.phone)}</div>
               </div>
             </div>
             <div class="t-stats">
@@ -1261,7 +1827,7 @@
       const phone = (oldId || document.getElementById("etPhone").value).replace(/\D/g, "");
       const subject = document.getElementById("etSubject").value.trim();
       const notes = document.getElementById("etNotes").value.trim();
-      if (!name || phone.length < 7 || !subject) { alert("أكمل الاسم والهاتف والمادة"); return; }
+      if (!name || phone.length < 7) { alert("يرجى إدخال الاسم ورقم هاتف صحيح"); return; }
 
       const existing = state.teachers[phone] || {};
       const data = {
@@ -1290,7 +1856,7 @@
     }
 
     function exportTeachersCSV() {
-      const month = document.getElementById("teacherStatsMonth").value || getBaghdadNow().monthStr;
+      const month = document.getElementById("teacherStatsMonth").value || getBaghdadParts(Date.now()).monthStr;
       const rows = Object.values(state.teachers).map(t => {
         const s = computeTeacherStats(t.id, month);
         return [t.name, t.phone, t.subject || "", s.present, s.late, s.absent, s.leave, s.earlyOut, s.lateMin, s.otMin, s.workMin];
@@ -1300,13 +1866,12 @@
         rows);
     }
 
-    // TEACHER PERSONAL RECORD MODAL
     function openTeacherModal(id) {
       state.activeTeacherId = id;
       const t = state.teachers[id] || { name: "أستاذ محذوف", phone: id, subject: "" };
       document.getElementById("tmName").textContent = `السجل الخاص: ${t.name}`;
       document.getElementById("tmSub").textContent = `${t.subject || "—"} | هاتف: ${t.phone || id}`;
-      document.getElementById("tmMonth").value = document.getElementById("teacherStatsMonth").value || getBaghdadNow().monthStr;
+      document.getElementById("tmMonth").value = document.getElementById("teacherStatsMonth").value || getBaghdadParts(Date.now()).monthStr;
       renderTeacherModalBody();
       document.getElementById("teacherModal").classList.remove("hide");
     }
@@ -1317,7 +1882,7 @@
 
     function renderTeacherModalBody() {
       const id = state.activeTeacherId;
-      const month = document.getElementById("tmMonth").value || getBaghdadNow().monthStr;
+      const month = document.getElementById("tmMonth").value || getBaghdadParts(Date.now()).monthStr;
       const st = computeTeacherStats(id, month);
 
       document.getElementById("tmKpis").innerHTML = `
@@ -1352,15 +1917,12 @@
         .filter(l => l.teacherId === id && ((l.startDate || "").startsWith(month) || (l.endDate || "").startsWith(month)))
         .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
       document.getElementById("tmLeavesBody").innerHTML = lvs.length ? lvs.map(l => `
-        <tr>
-          <td>${esc(l.type)}</td><td>${esc(l.startDate)}</td><td>${esc(l.endDate)}</td><td>${l.days}</td><td>${esc(l.reason)}</td>
-        </tr>
+        <tr><td>${esc(l.type)}</td><td>${esc(l.startDate)}</td><td>${esc(l.endDate)}</td><td>${l.days}</td><td>${esc(l.reason)}</td></tr>
       `).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد إجازات في هذا الشهر</td></tr>`;
     }
 
     function exportTeacherProfileCSV() {
       const id = state.activeTeacherId;
-      const t = state.teachers[id] || { name: id };
       const month = document.getElementById("tmMonth").value;
       const rows = [];
       Object.entries(state.attendance).sort().forEach(([date, recs]) => {
@@ -1377,7 +1939,9 @@
       window.print();
     }
 
-    // LEAVES
+    /* =========================================
+       LEAVES
+    ========================================= */
     async function submitLeave() {
       const teacherId = document.getElementById("leaveTeacher").value;
       const type = document.getElementById("leaveType").value;
@@ -1450,9 +2014,7 @@
           <td>${esc(l.endDate)}</td>
           <td><strong>${l.days}</strong></td>
           <td>${esc(l.reason)}</td>
-          <td class="no-print">
-            <button class="btn btn-danger btn-sm" onclick="deleteLeave('${esc(l.id)}')"><i class="fa-solid fa-trash"></i></button>
-          </td>
+          <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteLeave('${esc(l.id)}')"><i class="fa-solid fa-trash"></i></button></td>
         </tr>
       `).join("");
     }
@@ -1481,12 +2043,14 @@
     function exportLeavesCSV() {
       const month = document.getElementById("leaveMonthFilter").value;
       const rows = Object.values(state.leaves)
-        .filter(l => !month || (l.startDate || "").startsWith(month))
+        .filter(l => !month || (l.startDate || "").startsWith(month) || (l.endDate || "").startsWith(month))
         .map(l => [l.teacherName, l.type, l.startDate, l.endDate, l.days, l.reason]);
       downloadCSV(`leaves_${month || "all"}.csv`, ["الأستاذ", "النوع", "من", "إلى", "الأيام", "السبب"], rows);
     }
 
-    // ARCHIVE
+    /* =========================================
+       MONTHLY ARCHIVE & REPORTS
+    ========================================= */
     function switchArchiveSub(sub, btn) {
       state.archiveSub = sub;
       document.querySelectorAll(".subtab").forEach(b => b.classList.remove("active"));
@@ -1495,7 +2059,7 @@
     }
 
     function renderArchive() {
-      const month = document.getElementById("archiveMonth").value || getBaghdadNow().monthStr;
+      const month = document.getElementById("archiveMonth").value || getBaghdadParts(Date.now()).monthStr;
       const tf = document.getElementById("archiveTeacherFilter").value;
 
       let totPresent = 0, totLate = 0, totAbsent = 0, totLeave = 0, totLateMin = 0, totOT = 0, totEarlyOut = 0;
@@ -1526,7 +2090,6 @@
       `;
 
       const container = document.getElementById("archiveTableContainer");
-
       if (state.archiveSub === "summary") {
         const teacherIds = tf ? [tf] : Object.keys({ ...state.teachers });
         detailRows.forEach(r => { if (!tf && !teacherIds.includes(r.id)) teacherIds.push(r.id); });
@@ -1546,16 +2109,12 @@
               <td style="color:var(--sky);font-weight:700;">${fmtDur(s.otMin)}</td>
               <td>${fmtDur(s.workMin)}</td>
               <td class="no-print"><button class="btn btn-sm" onclick="openTeacherModal('${esc(id)}')"><i class="fa-solid fa-folder-open"></i></button></td>
-            </tr>
-          `;
+            </tr>`;
         }).join("");
         container.innerHTML = `
           <table>
             <thead>
-              <tr>
-                <th>الأستاذ</th><th>المادة</th><th>حضور طبيعي</th><th>متأخر</th><th>غياب</th><th>إجازة</th>
-                <th>خروج مبكر</th><th>مجموع التأخير</th><th>مجموع الإضافي</th><th>إجمالي الدوام</th><th class="no-print">السجل</th>
-              </tr>
+              <tr><th>الأستاذ</th><th>المادة</th><th>حضور طبيعي</th><th>متأخر</th><th>غياب</th><th>إجازة</th><th>خروج مبكر</th><th>مجموع التأخير</th><th>مجموع الإضافي</th><th>إجمالي الدوام</th><th class="no-print">السجل</th></tr>
             </thead>
             <tbody>${rowsHtml || `<tr><td colspan="11" style="text-align:center;color:var(--muted);">لا توجد بيانات</td></tr>`}</tbody>
           </table>`;
@@ -1574,8 +2133,7 @@
             <td>${r.checkOutStatus ? statusBadge(r.checkOutStatus) : "—"}</td>
             <td>${r.overtimeMinutes ? fmtDur(r.overtimeMinutes) : "—"}</td>
             <td>${esc(r.leaveReason || "—")}</td>
-          </tr>
-        `).join("");
+          </tr>`).join("");
         container.innerHTML = `
           <table>
             <thead><tr><th>التاريخ</th><th>الأستاذ</th><th>الحضور</th><th>الحالة</th><th>التأخير</th><th>الخروج</th><th>حالة الخروج</th><th>الإضافي</th><th>سبب الإجازة</th></tr></thead>
@@ -1598,7 +2156,7 @@
     }
 
     function exportActiveArchiveCSV() {
-      const month = document.getElementById("archiveMonth").value || getBaghdadNow().monthStr;
+      const month = document.getElementById("archiveMonth").value || getBaghdadParts(Date.now()).monthStr;
       const tf = document.getElementById("archiveTeacherFilter").value;
       if (state.archiveSub === "summary") {
         const ids = tf ? [tf] : Object.keys(state.teachers);
@@ -1628,41 +2186,13 @@
       downloadCSV(`monthly_details_${month}.csv`, ["التاريخ", "الأستاذ", "الحضور", "الحالة", "دقائق التأخير", "الخروج", "حالة الخروج", "دقائق الإضافي", "سبب الإجازة"], rows);
     }
 
-    // QR POSTER
-    function generateQR() {
-      const url = document.getElementById("qrUrlInput").value.trim();
-      if (!url) { alert("أدخل رابط صفحة checkin.html أولاً"); return; }
-      const holder = document.getElementById("qrcode");
-      holder.innerHTML = "";
-      qrInstance = new QRCode(holder, {
-        text: url, width: 240, height: 240,
-        colorDark: "#0b1930", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H
-      });
-      document.getElementById("qrUrlDisplay").textContent = url;
-    }
-
-    function printPoster() {
-      if (!document.getElementById("qrcode").innerHTML) generateQR();
-      document.body.classList.add("print-poster");
-      window.print();
-    }
-
-    function printSection(subtitle) {
-      document.getElementById("printSub").textContent = `${subtitle} | تاريخ الطباعة: ${getBaghdadNow().dateStr}`;
-      document.body.classList.remove("print-poster", "print-teacher");
-      window.print();
-    }
-
-    window.addEventListener("afterprint", () => {
-      document.body.classList.remove("print-poster", "print-teacher");
-    });
-
-    // SETTINGS
+    /* =========================================
+       SETTINGS
+    ========================================= */
     function populateSettingsForm() {
       const s = state.settings;
       const sc = s.schedule;
       document.getElementById("setInstName").value = s.instituteName || "";
-      document.getElementById("setResetPin").value = s.resetPin || "1234";
       document.getElementById("setNormalInStart").value = sc.normalInStart;
       document.getElementById("setNormalInEnd").value = sc.normalInEnd;
       document.getElementById("setLateInEnd").value = sc.lateInEnd;
@@ -1675,7 +2205,6 @@
     async function saveGeneralSettings() {
       const payload = {
         instituteName: document.getElementById("setInstName").value.trim() || "معهد كامبريدج البريطاني",
-        resetPin: document.getElementById("setResetPin").value.trim() || "1234",
         schedule: {
           normalInStart: document.getElementById("setNormalInStart").value || "14:00",
           normalInEnd: document.getElementById("setNormalInEnd").value || "15:30",
@@ -1711,7 +2240,7 @@
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `attendance_backup_${getBaghdadNow().dateStr}.json`;
+      a.download = `attendance_backup_${getBaghdadParts(Date.now()).dateStr}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
     }
@@ -1727,11 +2256,20 @@
         ? `<i class="fa-solid fa-sun"></i>` : `<i class="fa-solid fa-moon"></i>`;
     }
 
-    // Boot
+    // INIT
     (function init() {
       if (localStorage.getItem(CONFIG.THEME_KEY) === "dark") document.body.classList.add("dark");
       syncThemeIcon();
+
+      if (IS_SCAN_VIEW) {
+        runScanFlow();
+        return;
+      }
+
+      document.getElementById("loginScreen").classList.remove("hide");
       document.getElementById("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") attemptLogin(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeQrOverlay(); });
+
       if (sessionStorage.getItem(CONFIG.SESSION_KEY)) enterApp();
     })();
   </script>
