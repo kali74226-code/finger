@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة إدارة الحضور والانصراف</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --sidebar: #0b1930;
+      --sidebar-hover: rgba(56, 189, 248, 0.12);
+      --card: rgba(255, 255, 255, 0.94);
+      --border: #dce3ee;
+      --text: #0f172a;
+      --muted: #64748b;
+      --input: #f8fafc;
+      --primary: #1d4ed8;
+      --sky: #0284c7;
+      --gold: #d97706;
+      --success: #059669;
+      --danger: #dc2626;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+    body.dark {
+      --bg: #070e1b;
+      --sidebar: #040914;
+      --card: rgba(15, 27, 49, 0.92);
+      --border: #233350;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --input: #0b1528;
+      --primary: #3b82f6;
+      --sky: #38bdf8;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hide { display: none !important; }
+
+    /* Login Screen */
+    #loginScreen {
+      position: fixed; inset: 0; z-index: 200;
+      background: radial-gradient(circle at top right, #1e3a8a 0%, #0b1930 55%, #050a14 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 400px;
+      background: rgba(15, 27, 49, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      backdrop-filter: blur(16px);
+      border-radius: 24px; padding: 34px 28px; color: #f8fafc;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .login-logo {
+      width: 68px; height: 68px; border-radius: 20px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      display: inline-grid; place-items: center; font-size: 1.8rem; margin-bottom: 14px;
+    }
+    .login-card h1 { margin: 0; font-size: 1.4rem; }
+    .login-card p { margin: 6px 0 22px; color: #94a3b8; font-size: 0.9rem; }
+    .login-card input {
+      width: 100%; padding: 12px 14px; margin-bottom: 12px;
+      border-radius: 12px; border: 1px solid #334155; background: #070e1b;
+      color: #fff; font-size: 0.96rem; outline: none;
+    }
+    .login-card input:focus { border-color: #38bdf8; }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 264px; flex-shrink: 0; background: var(--sidebar); color: #e2e8f0;
+      display: flex; flex-direction: column; padding: 20px 14px; position: sticky; top: 0; height: 100vh;
+    }
+    .side-brand {
+      display: flex; align-items: center; gap: 12px; padding: 6px 8px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16); margin-bottom: 14px;
+    }
+    .side-brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      display: grid; place-items: center; color: #fff; font-size: 1.2rem; flex-shrink: 0;
+    }
+    .side-brand strong { font-size: 1rem; display: block; line-height: 1.3; }
+    .side-brand small { color: #94a3b8; font-size: 0.78rem; }
+    .nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border: none; border-radius: 12px; background: transparent;
+      color: #cbd5e1; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+      text-align: right; margin-bottom: 4px; transition: 0.18s;
+    }
+    .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-btn.active { background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff; box-shadow: 0 8px 20px rgba(2, 132, 199, 0.25); }
+    .nav-btn i { width: 20px; text-align: center; }
+    .side-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(148, 163, 184, 0.16); }
+
+    .main-area { flex: 1; min-width: 0; padding: 20px 24px 40px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .top-left h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Mode Banner */
+    .mode-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      border-radius: 18px; padding: 18px 22px; margin-bottom: 20px;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .mode-banner.is-in { background: linear-gradient(135deg, rgba(5, 150, 105, 0.12), rgba(2, 132, 199, 0.08)); border-color: rgba(5, 150, 105, 0.35); }
+    .mode-banner.is-out { background: linear-gradient(135deg, rgba(217, 119, 6, 0.16), rgba(220, 38, 38, 0.06)); border-color: rgba(217, 119, 6, 0.45); }
+    .mode-banner h3 { margin: 0; font-size: 1.12rem; display: flex; align-items: center; gap: 8px; }
+    .mode-banner p { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+
+    /* Buttons & Inputs */
+    .btn {
+      padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff; border: none; }
+    .btn-success { background: #059669; color: #fff; border: none; }
+    .btn-gold { background: #d97706; color: #fff; border: none; }
+    .btn-danger { background: #dc2626; color: #fff; border: none; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
+    .menu-toggle { display: none; }
+
+    input, select, textarea {
+      padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--input); color: var(--text); font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { width: 100%; resize: vertical; min-height: 76px; }
+
+    /* Cards & Grids */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .kpi small { color: var(--muted); font-size: 0.82rem; font-weight: 700; display: block; }
+    .kpi strong { font-size: 1.65rem; font-weight: 800; }
+    .kpi-icon {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem;
+    }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .panel-head h3 { margin: 0; font-size: 1.06rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .field label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
+    .field input, .field select, .field textarea { width: 100%; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; text-align: right; min-width: 720px; }
+    th, td { padding: 12px 13px; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: middle; }
+    th { background: rgba(29, 78, 216, 0.05); color: var(--muted); font-weight: 800; white-space: nowrap; }
+    tbody tr:hover { background: rgba(2, 132, 199, 0.04); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+    }
+    .b-ok { background: rgba(5, 150, 105, 0.14); color: var(--success); }
+    .b-gold { background: rgba(217, 119, 6, 0.16); color: var(--gold); }
+    .b-red { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
+    .b-sky { background: rgba(2, 132, 199, 0.14); color: var(--sky); }
+    .b-gray { background: rgba(100, 116, 139, 0.14); color: var(--muted); }
+
+    /* Teachers Cards */
+    .teacher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .teacher-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+    }
+    .t-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .t-avatar {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .t-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+    .t-stat { background: var(--input); border: 1px solid var(--border); border-radius: 10px; padding: 6px 4px; }
+    .t-stat strong { display: block; font-size: 1rem; }
+    .t-stat span { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+
+    /* Sub-tabs */
+    .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .subtab {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--input); color: var(--muted); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Wall Poster */
+    .poster-preview {
+      max-width: 560px; margin: 0 auto; background: #fff; color: #0f172a;
+      border: 6px solid #0b1930; border-radius: 24px; padding: 34px 28px; text-align: center;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+    .poster-header {
+      background: linear-gradient(135deg, #0b1930, #1d4ed8);
+      color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 22px;
+    }
+    .poster-header h2 { margin: 0; font-size: 1.55rem; }
+    .poster-header p { margin: 6px 0 0; color: #bae6fd; font-size: 0.95rem; }
+    .qr-box {
+      display: inline-block; padding: 18px; background: #fff;
+      border: 3px solid #0284c7; border-radius: 18px; margin: 10px 0 18px;
+    }
+    .poster-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      text-align: center; margin-top: 14px;
+    }
+    .p-step { background: #f1f5f9; border-radius: 12px; padding: 12px 8px; font-size: 0.84rem; font-weight: 700; }
+    .p-step i { color: #1d4ed8; font-size: 1.25rem; display: block; margin-bottom: 6px; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); z-index: 120;
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-box {
+      width: 100%; max-width: 960px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 22px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+    }
+    .modal-sm { max-width: 480px; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 22px; left: 22px; z-index: 300;
+      background: #0b1930; color: #fff; padding: 12px 18px; border-radius: 12px;
+      border-right: 4px solid #38bdf8; font-weight: 700; font-size: 0.9rem;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .sidebar { position: fixed; right: -280px; top: 0; z-index: 100; transition: right 0.25s; }
+      .sidebar.open { right: 0; }
+      .menu-toggle { display: inline-flex; }
+      .main-area { padding: 14px; }
+      .poster-steps { grid-template-columns: 1fr; }
+    }
+
+    /* Print Header (hidden on screen) */
+    .print-header { display: none; text-align: center; margin-bottom: 18px; border-bottom: 2px solid #0b1930; padding-bottom: 10px; }
+
+    /* Print Mode */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .sidebar, .topbar, .no-print, #toast, .mode-banner, #loginScreen { display: none !important; }
+      .main-area { padding: 0 !important; }
+      .panel { box-shadow: none !important; border: 1px solid #cbd5e1 !important; background: #fff !important; }
+      .print-header { display: block !important; }
+      .table-wrap { overflow: visible !important; border: none !important; }
+      table { min-width: 100% !important; font-size: 11px !important; }
+      th, td { border: 1px solid #cbd5e1 !important; padding: 6px !important; color: #000 !important; }
+      body.print-poster .tab-section { display: none !important; }
+      body.print-poster #tab-qr { display: block !important; }
+      body.print-poster .qr-controls, body.print-poster .print-header { display: none !important; }
+      body.print-poster .poster-preview { border: 6px solid #0b1930 !important; box-shadow: none !important; max-width: 100% !important; }
+      body.print-teacher .app-shell { display: none !important; }
+      body.print-teacher #teacherModal {
+        position: static !important; background: #fff !important; padding: 0 !important; display: block !important;
+      }
+      body.print-teacher #teacherModal .modal-box {
+        max-width: 100% !important; max-height: none !important; border: none !important; box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
+      <h1 id="loginInstTitle">لوحة إدارة الحضور</h1>
+      <p>الدخول مخصص للإدارة فقط</p>
+      <input type="text" id="loginUser" placeholder="اسم المستخدم" autocomplete="username">
+      <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password">
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="attemptLogin()">
+        <i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول
+      </button>
+      <div id="loginErr" style="color:#f87171;font-size:0.86rem;margin-top:10px;min-height:20px;"></div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div class="app-shell hide" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-brand">
+        <div class="side-brand-icon"><i class="fa-solid fa-user-check"></i></div>
+        <div>
+          <strong id="sideInstName">معهد كامبريدج</strong>
+          <small>نظام حضور الأساتذة</small>
+        </div>
+      </div>
+
+      <button class="nav-btn active" data-tab="daily" onclick="switchTab('daily', this)">
+        <i class="fa-solid fa-gauge-high"></i> السجل اليومي
+      </button>
+      <button class="nav-btn" data-tab="teachers" onclick="switchTab('teachers', this)">
+        <i class="fa-solid fa-chalkboard-user"></i> الأساتذة وسجلاتهم
+      </button>
+      <button class="nav-btn" data-tab="leaves" onclick="switchTab('leaves', this)">
+        <i class="fa-solid fa-calendar-minus"></i> إدارة الإجازات
+      </button>
+      <button class="nav-btn" data-tab="archive" onclick="switchTab('archive', this)">
+        <i class="fa-solid fa-box-archive"></i> الأرشيف والتقارير
+      </button>
+      <button class="nav-btn" data-tab="qr" onclick="switchTab('qr', this)">
+        <i class="fa-solid fa-qrcode"></i> باركود الحائط
+      </button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">
+        <i class="fa-solid fa-gear"></i> الإعدادات
+      </button>
+
+      <div class="side-footer">
+        <button class="nav-btn" onclick="logout()" style="color:#f87171;">
+          <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="top-left">
+          <button class="btn menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="pageTitle">السجل اليومي للحضور والانصراف</h2>
+            <small style="color:var(--muted);" id="liveClockAdmin">--</small>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn" onclick="refreshAllData()"><i class="fa-solid fa-rotate"></i> تحديث</button>
+          <button class="btn" id="themeBtn" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+        </div>
+      </header>
+
+      <div class="print-header" id="printHeader">
+        <h2 id="printInstName" style="margin:0;">معهد كامبريدج البريطاني</h2>
+        <p id="printSub" style="margin:4px 0 0;color:#475569;"></p>
+      </div>
+
+      <!-- Global Live Mode Banner -->
+      <div class="mode-banner is-in" id="modeBanner">
+        <div>
+          <h3 id="modeTitle"><i class="fa-solid fa-circle-dot" style="color:var(--success);"></i> وضع الباركود الحالي: تسجيل حضور</h3>
+          <p id="modeDesc">أي أستاذ يمسح الباركود الآن سيتم تسجيل حضوره (مرة واحدة فقط في اليوم).</p>
+        </div>
+        <button class="btn btn-gold" id="toggleModeBtn" onclick="toggleScanMode()">
+          <i class="fa-solid fa-right-from-bracket"></i> تحويل المسح الآن إلى (خروج)
+        </button>
+      </div>
+
+      <!-- TAB 1: DAILY -->
+      <section class="tab-section" id="tab-daily">
+        <div class="kpi-grid" id="dailyKpis"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-list-check"></i> جدول حضور اليوم</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-danger btn-sm" onclick="markUnrecordedAbsent()">
+                <i class="fa-solid fa-user-xmark"></i> رصد غير المسجلين كغياب
+              </button>
+              <button class="btn btn-success btn-sm" onclick="exportDailyCSV()">
+                <i class="fa-solid fa-file-excel"></i> تصدير CSV
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="printSection('تقرير الحضور اليومي - ' + selectedDate)">
+                <i class="fa-solid fa-print"></i> طباعة
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar no-print">
+            <input type="date" id="dailyDate" onchange="renderDaily()">
+            <input type="text" id="dailySearch" placeholder="بحث بالاسم أو الهاتف..." oninput="renderDaily()" style="min-width:220px;">
+            <select id="dailyStatusFilter" onchange="renderDaily()">
+              <option value="">كل الحالات</option>
+              <option value="حضور طبيعي">حضور طبيعي</option>
+              <option value="متأخر">متأخر</option>
+              <option value="غياب">غياب</option>
+              <option value="إجازة">إجازة</option>
+              <option value="خروج مبكر">خروج مبكر</option>
+              <option value="خروج طبيعي">خروج طبيعي</option>
+              <option value="عمل إضافي">عمل إضافي</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الأستاذ</th>
+                  <th>المادة</th>
+                  <th>وقت الحضور</th>
+                  <th>حالة الحضور</th>
+                  <th>التأخير</th>
+                  <th>وقت الخروج</th>
+                  <th>حالة الخروج</th>
+                  <th>العمل الإضافي</th>
+                  <th>ساعات الدوام</th>
+                  <th class="no-print">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="dailyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TEACHERS -->
+      <section class="tab-section hide" id="tab-teachers">
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-users"></i> دليل الأساتذة والسجلات الشخصية</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-primary btn-sm" onclick="openAddTeacherModal()">
+                <i class="fa-solid fa-user-plus"></i> إضافة أستاذ
+              </button>
+              <button class="btn btn-success btn-sm" onclick="exportTeachersCSV()">
+                <i class="fa-solid fa-file-excel"></i> تصدير الأساتذة
+              </button>
+            </div>
+          </div>
+          <div class="toolbar no-print">
+            <input type="text" id="teacherSearch" placeholder="بحث باسم الأستاذ أو الرقم أو المادة..." oninput="renderTeachers()" style="min-width:260px;">
+            <input type="month" id="teacherStatsMonth" onchange="renderTeachers()">
+          </div>
+          <div class="teacher-grid" id="teachersGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LEAVES -->
+      <section class="tab-section hide" id="tab-leaves">
+        <div class="panel no-print">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-calendar-plus"></i> تسجيل إجازة لأستاذ</h3>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>الأستاذ *</label>
+              <select id="leaveTeacher"></select>
+            </div>
+            <div class="field">
+              <label>نوع الإجازة *</label>
+              <select id="leaveType">
+                <option value="إجازة اعتيادية">إجازة اعتيادية</option>
+                <option value="إجازة مرضية">إجازة مرضية</option>
+                <option value="إجازة اضطرارية">إجازة اضطرارية</option>
+                <option value="إجازة رسمية">إجازة رسمية</option>
+                <option value="إجازة بدون راتب">إجازة بدون راتب</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>من تاريخ *</label>
+              <input type="date" id="leaveStart">
+            </div>
+            <div class="field">
+              <label>إلى تاريخ *</label>
+              <input type="date" id="leaveEnd">
+            </div>
+          </div>
+          <div class="field" style="margin-top:12px;">
+            <label>سبب الإجازة *</label>
+            <textarea id="leaveReason" placeholder="اكتب سبب الإجازة بالتفصيل ليظهر في سجل الأستاذ والتقرير الشهري..."></textarea>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;" onclick="submitLeave()">
+            <i class="fa-solid fa-check"></i> حفظ الإجازة واحتسابها للأستاذ
+          </button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-clipboard-list"></i> سجل الإجازات المسجلة</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-success btn-sm" onclick="exportLeavesCSV()"><i class="fa-solid fa-file-excel"></i> تصدير CSV</button>
+              <button class="btn btn-primary btn-sm" onclick="printSection('تقرير الإجازات')"><i class="fa-solid fa-print"></i> طباعة</button>
+            </div>
+          </div>
+          <div class="toolbar no-print">
+            <input type="month" id="leaveMonthFilter" onchange="renderLeaves()">
+            <select id="leaveTeacherFilter" onchange="renderLeaves()"><option value="">جميع الأساتذة</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الأستاذ</th>
+                  <th>نوع الإجازة</th>
+                  <th>من تاريخ</th>
+                  <th>إلى تاريخ</th>
+                  <th>الأيام</th>
+                  <th>السبب</th>
+                  <th class="no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="leavesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ARCHIVE & REPORTS -->
+      <section class="tab-section hide" id="tab-archive">
+        <div class="kpi-grid" id="archiveKpis"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-chart-column"></i> الأرشيف الشهري والتقارير المفصلة</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-success btn-sm" onclick="exportActiveArchiveCSV()">
+                <i class="fa-solid fa-file-excel"></i> تصدير التقرير CSV
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="printSection('الأرشيف والتقرير الشهري - ' + document.getElementById('archiveMonth').value)">
+                <i class="fa-solid fa-print"></i> طباعة التقرير المفصل
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar no-print">
+            <input type="month" id="archiveMonth" onchange="renderArchive()">
+            <select id="archiveTeacherFilter" onchange="renderArchive()"><option value="">جميع الأساتذة</option></select>
+          </div>
+
+          <div class="subtabs no-print">
+            <button class="subtab active" data-sub="summary" onclick="switchArchiveSub('summary', this)">الملخص الشهري لكل أستاذ</button>
+            <button class="subtab" data-sub="details" onclick="switchArchiveSub('details', this)">السجل التفصيلي الكامل</button>
+            <button class="subtab" data-sub="leaves" onclick="switchArchiveSub('leaves', this)">تقرير إجازات الشهر</button>
+          </div>
+
+          <div class="table-wrap" id="archiveTableContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: WALL QR POSTER -->
+      <section class="tab-section hide" id="tab-qr">
+        <div class="panel qr-controls no-print">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-sliders"></i> إعداد رابط باركود الحائط</h3>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
+            <div class="field" style="flex:1;min-width:260px;">
+              <label>رابط صفحة المسح (checkin.html)</label>
+              <input type="text" id="qrUrlInput" placeholder="https://username.github.io/attendance/checkin.html">
+            </div>
+            <button class="btn btn-primary" onclick="generateQR()"><i class="fa-solid fa-wand-magic-sparkles"></i> توليد الباركود</button>
+            <button class="btn btn-success" onclick="printPoster()"><i class="fa-solid fa-print"></i> طباعة بوستر الحائط (A4)</button>
+          </div>
+        </div>
+
+        <div class="poster-preview">
+          <div class="poster-header">
+            <h2 id="posterInstName">معهد كامبريدج البريطاني</h2>
+            <p>بوابة تسجيل حضور وانصراف الأساتذة الذكية</p>
+          </div>
+          <div style="font-weight:800;font-size:1.15rem;color:#0b1930;">امسح الباركود بكاميرا هاتفك</div>
+          <div class="qr-box"><div id="qrcode"></div></div>
+          <div style="font-size:0.86rem;color:#475569;direction:ltr;" id="qrUrlDisplay"></div>
+          <div class="poster-steps">
+            <div class="p-step"><i class="fa-solid fa-camera"></i>1. وجّه كاميرا الهاتف نحو الباركود</div>
+            <div class="p-step"><i class="fa-solid fa-id-card"></i>2. أول مرة فقط: أدخل بياناتك واحفظها</div>
+            <div class="p-step"><i class="fa-solid fa-circle-check"></i>3. عند المسح التالي يُسجّل الحضور أو الخروج</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS -->
+      <section class="tab-section hide" id="tab-settings">
+        <div class="panel">
+          <div class="panel-head"><h3><i class="fa-solid fa-building"></i> الإعدادات العامة وأوقات الدوام</h3></div>
+          <div class="form-grid">
+            <div class="field">
+              <label>اسم المعهد / المؤسسة</label>
+              <input type="text" id="setInstName">
+            </div>
+            <div class="field">
+              <label>رمز إعادة ضبط هاتف الأستاذ (PIN)</label>
+              <input type="text" id="setResetPin">
+            </div>
+            <div class="field">
+              <label>بداية الحضور الطبيعي</label>
+              <input type="time" id="setNormalInStart">
+            </div>
+            <div class="field">
+              <label>نهاية الحضور الطبيعي (بعدها تأخير)</label>
+              <input type="time" id="setNormalInEnd">
+            </div>
+            <div class="field">
+              <label>نهاية التأخير (بعدها غياب)</label>
+              <input type="time" id="setLateInEnd">
+            </div>
+            <div class="field">
+              <label>بداية حساب الخروج المبكر</label>
+              <input type="time" id="setEarlyOutStart">
+            </div>
+            <div class="field">
+              <label>بداية الخروج الطبيعي</label>
+              <input type="time" id="setNormalOutStart">
+            </div>
+            <div class="field">
+              <label>نهاية الخروج الطبيعي (بعدها عمل إضافي)</label>
+              <input type="time" id="setNormalOutEnd">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:14px;" onclick="saveGeneralSettings()">
+            <i class="fa-solid fa-floppy-disk"></i> حفظ الإعدادات والأوقات
+          </button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3><i class="fa-solid fa-key"></i> بيانات دخول الأدمن</h3></div>
+          <div class="form-grid">
+            <div class="field">
+              <label>اسم المستخدم الجديد</label>
+              <input type="text" id="setAdminUser">
+            </div>
+            <div class="field">
+              <label>كلمة المرور الجديدة</label>
+              <input type="password" id="setAdminPass" placeholder="اتركها فارغة لعدم التغيير">
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn btn-gold" onclick="saveAdminCreds()"><i class="fa-solid fa-shield"></i> تحديث بيانات الأدمن</button>
+            <button class="btn" onclick="downloadJsonBackup()"><i class="fa-solid fa-download"></i> تحميل نسخة احتياطية JSON</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Teacher Personal Record Modal -->
+  <div class="modal-bg hide" id="teacherModal">
+    <div class="modal-box">
+      <div class="panel-head">
+        <div>
+          <h3 id="tmName">--</h3>
+          <small style="color:var(--muted);" id="tmSub">--</small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+          <input type="month" id="tmMonth" onchange="renderTeacherModalBody()">
+          <button class="btn btn-success btn-sm" onclick="exportTeacherProfileCSV()"><i class="fa-solid fa-file-excel"></i> تصدير CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="printTeacherProfile()"><i class="fa-solid fa-print"></i> طباعة السجل</button>
+          <button class="btn btn-sm" onclick="closeTeacherModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="tmKpis"></div>
+      <h4 style="margin:12px 0 8px;">سجل الحضور والخروج خلال الشهر</h4>
+      <div class="table-wrap" style="margin-bottom:16px;">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>الحضور</th>
+              <th>الحالة</th>
+              <th>التأخير</th>
+              <th>الخروج</th>
+              <th>حالة الخروج</th>
+              <th>إضافي</th>
+              <th>ملاحظة / سبب الإجازة</th>
+            </tr>
+          </thead>
+          <tbody id="tmAttendanceBody"></tbody>
+        </table>
+      </div>
+      <h4 style="margin:12px 0 8px;">إجازات الأستاذ خلال الشهر</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>النوع</th><th>من</th><th>إلى</th><th>الأيام</th><th>السبب</th></tr></thead>
+          <tbody id="tmLeavesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Teacher Modal -->
+  <div class="modal-bg hide" id="editTeacherModal">
+    <div class="modal-box modal-sm">
+      <div class="panel-head">
+        <h3 id="etTitle">إضافة أستاذ</h3>
+        <button class="btn btn-sm" onclick="closeEditTeacherModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="hidden" id="etOldId">
+      <div class="field" style="margin-bottom:10px;"><label>الاسم الكامل *</label><input type="text" id="etName"></div>
+      <div class="field" style="margin-bottom:10px;"><label>رقم الهاتف (المعرّف) *</label><input type="tel" id="etPhone"></div>
+      <div class="field" style="margin-bottom:10px;"><label>المادة / القسم *</label><input type="text" id="etSubject"></div>
+      <div class="field" style="margin-bottom:14px;"><label>ملاحظة</label><input type="text" id="etNotes"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveTeacherForm()">حفظ بيانات الأستاذ</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hide"></div>
+
+  <script>
+    const CONFIG = {
+      FIREBASE_URL: "https://finger-42eb4-default-rtdb.firebaseio.com",
+      FIREBASE_AUTH: "",
+      SESSION_KEY: "cambridge_admin_session_v2",
+      THEME_KEY: "cambridge_theme"
+    };
+
+    const DEFAULT_SCHEDULE = {
+      normalInStart: "14:00",
+      normalInEnd: "15:30",
+      lateInEnd: "16:30",
+      earlyOutStart: "17:00",
+      normalOutStart: "19:00",
+      normalOutEnd: "20:00"
+    };
+
+    let state = {
+      settings: {
+        instituteName: "معهد كامبريدج البريطاني",
+        scanMode: "checkin",
+        resetPin: "1234",
+        schedule: { ...DEFAULT_SCHEDULE },
+        admin: null
+      },
+      teachers: {},
+      attendance: {},
+      leaves: {},
+      archiveSub: "summary",
+      activeTeacherId: null
+    };
+
+    let selectedDate = "";
+    let qrInstance = null;
+
+    function fbUrl(path) {
+      const clean = path.replace(/^\/+/, "");
+      const q = CONFIG.FIREBASE_AUTH ? `?auth=${encodeURIComponent(CONFIG.FIREBASE_AUTH)}` : "";
+      return `${CONFIG.FIREBASE_URL}/${clean}.json${q}`;
+    }
+    async function fbGet(path) {
+      const r = await fetch(fbUrl(path));
+      if (!r.ok) throw new Error("GET failed");
+      return await r.json();
+    }
+    async function fbPut(path, data) {
+      const r = await fetch(fbUrl(path), {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error("PUT failed");
+      return await r.json();
+    }
+    async function fbPatch(path, data) {
+      const r = await fetch(fbUrl(path), {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error("PATCH failed");
+      return await r.json();
+    }
+    async function fbDelete(path) {
+      const r = await fetch(fbUrl(path), { method: "DELETE" });
+      if (!r.ok) throw new Error("DELETE failed");
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    async function sha256(text) {
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getBaghdadNow() {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Baghdad",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      const m = {};
+      parts.forEach(p => m[p.type] = p.value);
+      let h = parseInt(m.hour, 10);
+      if (h === 24) h = 0;
+      const hm = `${String(h).padStart(2, "0")}:${m.minute}`;
+      return { dateStr: `${m.year}-${m.month}-${m.day}`, monthStr: `${m.year}-${m.month}`, hm, totalMin: h * 60 + parseInt(m.minute, 10) };
+    }
+
+    function parseHM(hm) {
+      if (!hm) return 0;
+      const [h, m] = hm.split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function fmt12(hm) {
+      if (!hm) return "—";
+      const [hRaw, mRaw] = hm.split(":").map(Number);
+      if (Number.isNaN(hRaw)) return "—";
+      const p = hRaw >= 12 ? "م" : "ص";
+      const h = hRaw % 12 === 0 ? 12 : hRaw % 12;
+      return `${h}:${String(mRaw || 0).padStart(2, "0")} ${p}`;
+    }
+
+    function fmtDur(mins) {
+      const m = Math.max(0, Math.round(mins || 0));
+      if (m === 0) return "—";
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      if (h === 0) return `${r} د`;
+      if (r === 0) return `${h} س`;
+      return `${h} س ${r} د`;
+    }
+
+    function statusBadge(st) {
+      if (st === "حضور طبيعي" || st === "خروج طبيعي") return `<span class="badge b-ok">${esc(st)}</span>`;
+      if (st === "متأخر" || st === "خروج مبكر") return `<span class="badge b-gold">${esc(st)}</span>`;
+      if (st === "غياب") return `<span class="badge b-red">${esc(st)}</span>`;
+      if (st === "إجازة" || st === "عمل إضافي") return `<span class="badge b-sky">${esc(st)}</span>`;
+      return `<span class="badge b-gray">${esc(st || "—")}</span>`;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hide");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hide"), 3200);
+    }
+
+    function downloadCSV(filename, headers, rows) {
+      const csvLines = [headers, ...rows].map(row =>
+        row.map(cell => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")
+      );
+      const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function datesBetween(start, end) {
+      const out = [];
+      const cur = new Date(start + "T12:00:00Z");
+      const last = new Date(end + "T12:00:00Z");
+      while (cur <= last) {
+        out.push(cur.toISOString().split("T")[0]);
+        cur.setUTCDate(cur.getUTCDate() + 1);
+      }
+      return out;
+    }
+
+    function classifyCheckOut(totalMin) {
+      const s = state.settings.schedule;
+      const outStart = parseHM(s.normalOutStart);
+      const outEnd = parseHM(s.normalOutEnd);
+      if (totalMin < outStart) return { status: "خروج مبكر", earlyMinutes: outStart - totalMin, overtimeMinutes: 0 };
+      if (totalMin <= outEnd) return { status: "خروج طبيعي", earlyMinutes: 0, overtimeMinutes: 0 };
+      return { status: "عمل إضافي", earlyMinutes: 0, overtimeMinutes: totalMin - outEnd };
+    }
+
+    // Auth
+    async function attemptLogin() {
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value;
+      const err = document.getElementById("loginErr");
+      err.textContent = "";
+      if (!u || !p) { err.textContent = "يرجى إدخال اسم المستخدم وكلمة المرور"; return; }
+
+      try {
+        const storedAdmin = await fbGet("settings/admin");
+        const inputHash = await sha256(p);
+        let ok = false;
+        if (!storedAdmin) {
+          if (u === "Admin" && p === "Admin") {
+            ok = true;
+            await fbPut("settings/admin", { username: "Admin", passHash: inputHash });
+          }
+        } else {
+          ok = (u === storedAdmin.username && inputHash === storedAdmin.passHash);
+        }
+        if (!ok) { err.textContent = "بيانات الدخول غير صحيحة"; return; }
+        sessionStorage.setItem(CONFIG.SESSION_KEY, u);
+        enterApp();
+      } catch (e) {
+        err.textContent = "تعذر التحقق من قاعدة البيانات. تأكد من الاتصال وصلاحيات Firebase.";
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(CONFIG.SESSION_KEY);
+      location.reload();
+    }
+
+    async function enterApp() {
+      document.getElementById("loginScreen").classList.add("hide");
+      document.getElementById("appShell").classList.remove("hide");
+      const now = getBaghdadNow();
+      selectedDate = now.dateStr;
+      document.getElementById("dailyDate").value = now.dateStr;
+      document.getElementById("leaveStart").value = now.dateStr;
+      document.getElementById("leaveEnd").value = now.dateStr;
+      document.getElementById("archiveMonth").value = now.monthStr;
+      document.getElementById("leaveMonthFilter").value = now.monthStr;
+      document.getElementById("teacherStatsMonth").value = now.monthStr;
+      document.getElementById("tmMonth").value = now.monthStr;
+
+      const defaultQrUrl = location.href.split("?")[0].split("#")[0].replace(/[^/]*$/, "checkin.html");
+      document.getElementById("qrUrlInput").value = defaultQrUrl.startsWith("http") ? defaultQrUrl : "";
+
+      await refreshAllData();
+      if (document.getElementById("qrUrlInput").value) generateQR();
+      setInterval(updateClock, 15000);
+      updateClock();
+    }
+
+    function updateClock() {
+      const n = getBaghdadNow();
+      document.getElementById("liveClockAdmin").textContent = `توقيت بغداد: ${n.dateStr} — ${fmt12(n.hm)}`;
+    }
+
+    async function refreshAllData() {
+      try {
+        const [settings, teachers, attendance, leaves] = await Promise.all([
+          fbGet("settings"), fbGet("teachers"), fbGet("attendance"), fbGet("leaves")
+        ]);
+        if (settings) {
+          state.settings = {
+            instituteName: settings.instituteName || "معهد كامبريدج البريطاني",
+            scanMode: settings.scanMode === "checkout" ? "checkout" : "checkin",
+            resetPin: settings.resetPin || "1234",
+            schedule: { ...DEFAULT_SCHEDULE, ...(settings.schedule || {}) },
+            admin: settings.admin || null
+          };
+        }
+        state.teachers = teachers || {};
+        state.attendance = attendance || {};
+        state.leaves = leaves || {};
+        syncBranding();
+        syncModeBanner();
+        populateTeacherSelects();
+        populateSettingsForm();
+        renderDaily();
+        renderTeachers();
+        renderLeaves();
+        renderArchive();
+        toast("تم تحديث البيانات");
+      } catch (e) {
+        toast("تعذر جلب البيانات من Firebase");
+      }
+    }
+
+    function syncBranding() {
+      const n = state.settings.instituteName;
+      document.getElementById("sideInstName").textContent = n;
+      document.getElementById("posterInstName").textContent = n;
+      document.getElementById("printInstName").textContent = n;
+      document.getElementById("loginInstTitle").textContent = n;
+    }
+
+    function syncModeBanner() {
+      const banner = document.getElementById("modeBanner");
+      const title = document.getElementById("modeTitle");
+      const desc = document.getElementById("modeDesc");
+      const btn = document.getElementById("toggleModeBtn");
+      if (state.settings.scanMode === "checkout") {
+        banner.className = "mode-banner is-out";
+        title.innerHTML = `<i class="fa-solid fa-right-from-bracket" style="color:var(--gold);"></i> وضع الباركود الحالي: تسجيل خروج`;
+        desc.textContent = "أي أستاذ يمسح الباركود الآن سيتم تسجيل خروجه واحتساب المبكر أو الطبيعي أو العمل الإضافي.";
+        btn.className = "btn btn-success";
+        btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> إرجاع المسح إلى (حضور)`;
+      } else {
+        banner.className = "mode-banner is-in";
+        title.innerHTML = `<i class="fa-solid fa-circle-dot" style="color:var(--success);"></i> وضع الباركود الحالي: تسجيل حضور`;
+        desc.textContent = "أي أستاذ يمسح الباركود الآن سيتم تسجيل حضوره (يُسمح مرة واحدة فقط لكل أستاذ يومياً).";
+        btn.className = "btn btn-gold";
+        btn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> تحويل المسح الآن إلى (خروج)`;
+      }
+    }
+
+    async function toggleScanMode() {
+      const next = state.settings.scanMode === "checkout" ? "checkin" : "checkout";
+      try {
+        await fbPut("settings/scanMode", next);
+        state.settings.scanMode = next;
+        syncModeBanner();
+        toast(next === "checkout" ? "تم تفعيل وضع تسجيل الخروج لكل من يمسح الآن" : "تم تفعيل وضع تسجيل الحضور");
+      } catch (e) {
+        toast("تعذر تغيير الوضع");
+      }
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.add("hide"));
+      document.getElementById("tab-" + tab).classList.remove("hide");
+      document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const titles = {
+        daily: "السجل اليومي للحضور والانصراف",
+        teachers: "دليل الأساتذة وسجلاتهم الخاصة",
+        leaves: "إدارة الإجازات والأسباب",
+        archive: "الأرشيف الشهري والتقارير المفصلة",
+        qr: "باركود الحائط الجاهز للطباعة",
+        settings: "إعدادات النظام والأوقات"
+      };
+      document.getElementById("pageTitle").textContent = titles[tab] || "";
+      document.getElementById("sidebar").classList.remove("open");
+    }
+
+    function populateTeacherSelects() {
+      const list = Object.values(state.teachers).sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
+      const opts = list.map(t => `<option value="${esc(t.id)}">${esc(t.name)} (${esc(t.phone)})</option>`).join("");
+      document.getElementById("leaveTeacher").innerHTML = list.length ? opts : `<option value="">لا يوجد أساتذة مسجلون</option>`;
+      document.getElementById("leaveTeacherFilter").innerHTML = `<option value="">جميع الأساتذة</option>` + opts;
+      document.getElementById("archiveTeacherFilter").innerHTML = `<option value="">جميع الأساتذة</option>` + opts;
+    }
+
+    // DAILY
+    function getDailyRows(dateStr) {
+      const dayObj = state.attendance[dateStr] || {};
+      return Object.values(dayObj).sort((a, b) => (a.checkIn || "99:99").localeCompare(b.checkIn || "99:99"));
+    }
+
+    function renderDaily() {
+      selectedDate = document.getElementById("dailyDate").value || getBaghdadNow().dateStr;
+      const q = document.getElementById("dailySearch").value.trim().toLowerCase();
+      const sf = document.getElementById("dailyStatusFilter").value;
+      const all = getDailyRows(selectedDate);
+      const filtered = all.filter(r => {
+        const matchQ = !q || (r.name || "").toLowerCase().includes(q) || (r.id || "").includes(q) || (r.subject || "").toLowerCase().includes(q);
+        const matchS = !sf || r.status === sf || r.checkOutStatus === sf;
+        return matchQ && matchS;
+      });
+
+      const totalTeachers = Object.keys(state.teachers).length;
+      const normalIn = all.filter(r => r.status === "حضور طبيعي").length;
+      const late = all.filter(r => r.status === "متأخر").length;
+      const absent = all.filter(r => r.status === "غياب").length;
+      const onLeave = all.filter(r => r.status === "إجازة").length;
+      const totalOT = all.reduce((s, r) => s + (r.overtimeMinutes || 0), 0);
+
+      document.getElementById("dailyKpis").innerHTML = `
+        <div class="kpi"><div><small>الأساتذة المسجلون</small><strong>${totalTeachers}</strong></div><div class="kpi-icon" style="background:rgba(29,78,216,0.12);color:var(--primary);"><i class="fa-solid fa-users"></i></div></div>
+        <div class="kpi"><div><small>حضور طبيعي</small><strong style="color:var(--success);">${normalIn}</strong></div><div class="kpi-icon" style="background:rgba(5,150,105,0.12);color:var(--success);"><i class="fa-solid fa-circle-check"></i></div></div>
+        <div class="kpi"><div><small>متأخر</small><strong style="color:var(--gold);">${late}</strong></div><div class="kpi-icon" style="background:rgba(217,119,6,0.14);color:var(--gold);"><i class="fa-solid fa-clock"></i></div></div>
+        <div class="kpi"><div><small>غياب</small><strong style="color:var(--danger);">${absent}</strong></div><div class="kpi-icon" style="background:rgba(220,38,38,0.12);color:var(--danger);"><i class="fa-solid fa-user-xmark"></i></div></div>
+        <div class="kpi"><div><small>إجازات</small><strong style="color:var(--sky);">${onLeave}</strong></div><div class="kpi-icon" style="background:rgba(2,132,199,0.12);color:var(--sky);"><i class="fa-solid fa-calendar-minus"></i></div></div>
+        <div class="kpi"><div><small>العمل الإضافي اليوم</small><strong style="font-size:1.25rem;color:var(--sky);">${fmtDur(totalOT)}</strong></div><div class="kpi-icon" style="background:rgba(2,132,199,0.12);color:var(--sky);"><i class="fa-solid fa-business-time"></i></div></div>
+      `;
+
+      const tbody = document.getElementById("dailyTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:26px;">لا توجد سجلات لهذا اليوم</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td><strong>${esc(r.name)}</strong><br><small style="color:var(--muted);">${esc(r.phone || r.id)}</small></td>
+          <td>${esc(r.subject || "—")}</td>
+          <td>${r.checkIn ? fmt12(r.checkIn) : "—"}</td>
+          <td>${statusBadge(r.status)}${r.leaveReason ? `<br><small style="color:var(--muted);">${esc(r.leaveReason)}</small>` : ""}</td>
+          <td>${r.lateMinutes ? `<span style="color:var(--gold);font-weight:700;">${fmtDur(r.lateMinutes)}</span>` : "—"}</td>
+          <td>${r.checkOut ? fmt12(r.checkOut) : "—"}</td>
+          <td>${r.checkOutStatus ? statusBadge(r.checkOutStatus) : "—"}</td>
+          <td>${r.overtimeMinutes ? `<span style="color:var(--sky);font-weight:700;">${fmtDur(r.overtimeMinutes)}</span>` : "—"}</td>
+          <td>${r.workMinutes ? fmtDur(r.workMinutes) : "—"}</td>
+          <td class="no-print" style="white-space:nowrap;">
+            ${!r.checkOut && r.status !== "إجازة" && r.status !== "غياب" ? `<button class="btn btn-gold btn-sm" title="تسجيل خروج يدوي" onclick="manualCheckout('${esc(selectedDate)}','${esc(r.id)}')"><i class="fa-solid fa-right-from-bracket"></i></button>` : ""}
+            <button class="btn btn-sm" title="سجل الأستاذ" onclick="openTeacherModal('${esc(r.id)}')"><i class="fa-solid fa-folder-open"></i></button>
+            <button class="btn btn-danger btn-sm" title="حذف السجل" onclick="deleteAttendance('${esc(selectedDate)}','${esc(r.id)}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function manualCheckout(dateStr, teacherId) {
+      const n = getBaghdadNow();
+      const rec = (state.attendance[dateStr] || {})[teacherId];
+      if (!rec) return;
+      const out = classifyCheckOut(n.totalMin);
+      const workMinutes = rec.checkIn ? Math.max(0, n.totalMin - parseHM(rec.checkIn)) : 0;
+      const patch = {
+        checkOut: n.hm, checkOutStatus: out.status,
+        earlyMinutes: out.earlyMinutes, overtimeMinutes: out.overtimeMinutes,
+        workMinutes, updatedAt: Date.now()
+      };
+      try {
+        await fbPatch(`attendance/${dateStr}/${teacherId}`, patch);
+        state.attendance[dateStr][teacherId] = { ...rec, ...patch };
+        renderDaily();
+        renderArchive();
+        toast(`تم تسجيل خروج ${rec.name} (${out.status})`);
+      } catch (e) { toast("تعذر تسجيل الخروج"); }
+    }
+
+    async function deleteAttendance(dateStr, teacherId) {
+      if (!confirm("هل تريد حذف هذا السجل؟")) return;
+      try {
+        await fbDelete(`attendance/${dateStr}/${teacherId}`);
+        if (state.attendance[dateStr]) delete state.attendance[dateStr][teacherId];
+        renderDaily();
+        renderArchive();
+        renderTeachers();
+        toast("تم حذف السجل");
+      } catch (e) { toast("تعذر الحذف"); }
+    }
+
+    async function markUnrecordedAbsent() {
+      const d = selectedDate;
+      const dayObj = state.attendance[d] || {};
+      const missing = Object.values(state.teachers).filter(t => !dayObj[t.id]);
+      if (!missing.length) { toast("جميع الأساتذة لديهم سجل لهذا اليوم"); return; }
+      if (!confirm(`سيتم تسجيل (${missing.length}) أستاذ غير مسجلين كغياب في تاريخ ${d}. متابعة؟`)) return;
+      try {
+        const updates = {};
+        if (!state.attendance[d]) state.attendance[d] = {};
+        for (const t of missing) {
+          const rec = {
+            id: t.id, name: t.name, phone: t.phone, subject: t.subject || "", date: d,
+            checkIn: "", checkInStatus: "غياب", status: "غياب", lateMinutes: 0,
+            checkOut: "", checkOutStatus: "", earlyMinutes: 0, overtimeMinutes: 0, workMinutes: 0,
+            leaveId: "", leaveType: "", leaveReason: "", source: "admin", updatedAt: Date.now()
+          };
+          await fbPut(`attendance/${d}/${t.id}`, rec);
+          state.attendance[d][t.id] = rec;
+        }
+        renderDaily();
+        renderArchive();
+        renderTeachers();
+        toast(`تم تسجيل غياب ${missing.length} أستاذ`);
+      } catch (e) { toast("حدث خطأ أثناء تسجيل الغياب"); }
+    }
+
+    function exportDailyCSV() {
+      const rows = getDailyRows(selectedDate).map(r => [
+        r.name, r.phone || r.id, r.subject || "", r.date,
+        r.checkIn ? fmt12(r.checkIn) : "", r.status || "", r.lateMinutes || 0,
+        r.checkOut ? fmt12(r.checkOut) : "", r.checkOutStatus || "", r.overtimeMinutes || 0,
+        r.workMinutes || 0, r.leaveReason || ""
+      ]);
+      downloadCSV(`attendance_${selectedDate}.csv`,
+        ["الاسم", "الهاتف", "المادة", "التاريخ", "الحضور", "الحالة", "دقائق التأخير", "الخروج", "حالة الخروج", "دقائق الإضافي", "دقائق الدوام", "سبب الإجازة"],
+        rows);
+    }
+
+    // TEACHERS
+    function computeTeacherStats(teacherId, monthStr) {
+      let present = 0, late = 0, absent = 0, leave = 0, earlyOut = 0, lateMin = 0, otMin = 0, workMin = 0;
+      Object.entries(state.attendance).forEach(([date, recs]) => {
+        if (!date.startsWith(monthStr) || !recs || !recs[teacherId]) return;
+        const r = recs[teacherId];
+        if (r.status === "حضور طبيعي") present++;
+        else if (r.status === "متأخر") late++;
+        else if (r.status === "غياب") absent++;
+        else if (r.status === "إجازة") leave++;
+        if (r.checkOutStatus === "خروج مبكر") earlyOut++;
+        lateMin += (r.lateMinutes || 0);
+        otMin += (r.overtimeMinutes || 0);
+        workMin += (r.workMinutes || 0);
+      });
+      return { present, late, absent, leave, earlyOut, lateMin, otMin, workMin };
+    }
+
+    function renderTeachers() {
+      const q = document.getElementById("teacherSearch").value.trim().toLowerCase();
+      const month = document.getElementById("teacherStatsMonth").value || getBaghdadNow().monthStr;
+      const list = Object.values(state.teachers)
+        .filter(t => !q || (t.name || "").toLowerCase().includes(q) || (t.id || "").includes(q) || (t.subject || "").toLowerCase().includes(q))
+        .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
+
+      const grid = document.getElementById("teachersGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div style="color:var(--muted);padding:20px;">لا يوجد أساتذة مسجلون بعد.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(t => {
+        const st = computeTeacherStats(t.id, month);
+        const initial = (t.name || "أ").trim().charAt(0);
+        return `
+          <div class="teacher-card">
+            <div class="t-head">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <div class="t-avatar">${esc(initial)}</div>
+                <div>
+                  <strong style="font-size:1rem;">${esc(t.name)}</strong>
+                  <div style="font-size:0.8rem;color:var(--muted);">${esc(t.subject || "—")} | ${esc(t.phone)}</div>
+                </div>
+              </div>
+            </div>
+            <div class="t-stats">
+              <div class="t-stat"><strong style="color:var(--success);">${st.present}</strong><span>طبيعي</span></div>
+              <div class="t-stat"><strong style="color:var(--gold);">${st.late}</strong><span>تأخير</span></div>
+              <div class="t-stat"><strong style="color:var(--danger);">${st.absent}</strong><span>غياب</span></div>
+              <div class="t-stat"><strong style="color:var(--sky);">${st.leave}</strong><span>إجازة</span></div>
+            </div>
+            <div style="font-size:0.8rem;color:var(--muted);display:flex;justify-content:space-between;">
+              <span>التأخير: <strong>${fmtDur(st.lateMin)}</strong></span>
+              <span>إضافي: <strong style="color:var(--sky);">${fmtDur(st.otMin)}</strong></span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-primary btn-sm" style="flex:1;justify-content:center;" onclick="openTeacherModal('${esc(t.id)}')"><i class="fa-solid fa-folder-open"></i> السجل الخاص</button>
+              <button class="btn btn-sm" onclick="openEditTeacherModal('${esc(t.id)}')"><i class="fa-solid fa-pen"></i></button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTeacher('${esc(t.id)}')"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openAddTeacherModal() {
+      document.getElementById("etTitle").textContent = "إضافة أستاذ جديد";
+      document.getElementById("etOldId").value = "";
+      document.getElementById("etName").value = "";
+      document.getElementById("etPhone").value = "";
+      document.getElementById("etPhone").disabled = false;
+      document.getElementById("etSubject").value = "";
+      document.getElementById("etNotes").value = "";
+      document.getElementById("editTeacherModal").classList.remove("hide");
+    }
+
+    function openEditTeacherModal(id) {
+      const t = state.teachers[id];
+      if (!t) return;
+      document.getElementById("etTitle").textContent = "تعديل بيانات الأستاذ";
+      document.getElementById("etOldId").value = id;
+      document.getElementById("etName").value = t.name || "";
+      document.getElementById("etPhone").value = t.phone || id;
+      document.getElementById("etPhone").disabled = true;
+      document.getElementById("etSubject").value = t.subject || "";
+      document.getElementById("etNotes").value = t.notes || "";
+      document.getElementById("editTeacherModal").classList.remove("hide");
+    }
+
+    function closeEditTeacherModal() {
+      document.getElementById("editTeacherModal").classList.add("hide");
+    }
+
+    async function saveTeacherForm() {
+      const oldId = document.getElementById("etOldId").value;
+      const name = document.getElementById("etName").value.trim();
+      const phone = (oldId || document.getElementById("etPhone").value).replace(/\D/g, "");
+      const subject = document.getElementById("etSubject").value.trim();
+      const notes = document.getElementById("etNotes").value.trim();
+      if (!name || phone.length < 7 || !subject) { alert("أكمل الاسم والهاتف والمادة"); return; }
+
+      const existing = state.teachers[phone] || {};
+      const data = {
+        id: phone, name, phone, subject, notes, active: true,
+        createdAt: existing.createdAt || Date.now(), updatedAt: Date.now()
+      };
+      try {
+        await fbPut(`teachers/${phone}`, data);
+        state.teachers[phone] = data;
+        closeEditTeacherModal();
+        populateTeacherSelects();
+        renderTeachers();
+        toast("تم حفظ بيانات الأستاذ");
+      } catch (e) { toast("تعذر الحفظ"); }
+    }
+
+    async function deleteTeacher(id) {
+      if (!confirm("هل تريد حذف هذا الأستاذ من الدليل؟ (تبقى سجلاته المؤرشفة محفوظة)")) return;
+      try {
+        await fbDelete(`teachers/${id}`);
+        delete state.teachers[id];
+        populateTeacherSelects();
+        renderTeachers();
+        toast("تم حذف الأستاذ");
+      } catch (e) { toast("تعذر الحذف"); }
+    }
+
+    function exportTeachersCSV() {
+      const month = document.getElementById("teacherStatsMonth").value || getBaghdadNow().monthStr;
+      const rows = Object.values(state.teachers).map(t => {
+        const s = computeTeacherStats(t.id, month);
+        return [t.name, t.phone, t.subject || "", s.present, s.late, s.absent, s.leave, s.earlyOut, s.lateMin, s.otMin, s.workMin];
+      });
+      downloadCSV(`teachers_${month}.csv`,
+        ["الاسم", "الهاتف", "المادة", "حضور طبيعي", "متأخر", "غياب", "إجازات", "خروج مبكر", "دقائق التأخير", "دقائق الإضافي", "دقائق الدوام"],
+        rows);
+    }
+
+    // TEACHER PERSONAL RECORD MODAL
+    function openTeacherModal(id) {
+      state.activeTeacherId = id;
+      const t = state.teachers[id] || { name: "أستاذ محذوف", phone: id, subject: "" };
+      document.getElementById("tmName").textContent = `السجل الخاص: ${t.name}`;
+      document.getElementById("tmSub").textContent = `${t.subject || "—"} | هاتف: ${t.phone || id}`;
+      document.getElementById("tmMonth").value = document.getElementById("teacherStatsMonth").value || getBaghdadNow().monthStr;
+      renderTeacherModalBody();
+      document.getElementById("teacherModal").classList.remove("hide");
+    }
+
+    function closeTeacherModal() {
+      document.getElementById("teacherModal").classList.add("hide");
+    }
+
+    function renderTeacherModalBody() {
+      const id = state.activeTeacherId;
+      const month = document.getElementById("tmMonth").value || getBaghdadNow().monthStr;
+      const st = computeTeacherStats(id, month);
+
+      document.getElementById("tmKpis").innerHTML = `
+        <div class="kpi"><div><small>حضور طبيعي</small><strong style="color:var(--success);">${st.present}</strong></div></div>
+        <div class="kpi"><div><small>تأخير</small><strong style="color:var(--gold);">${st.late} (${fmtDur(st.lateMin)})</strong></div></div>
+        <div class="kpi"><div><small>غياب</small><strong style="color:var(--danger);">${st.absent}</strong></div></div>
+        <div class="kpi"><div><small>إجازات</small><strong style="color:var(--sky);">${st.leave}</strong></div></div>
+        <div class="kpi"><div><small>عمل إضافي</small><strong style="color:var(--sky);font-size:1.15rem;">${fmtDur(st.otMin)}</strong></div></div>
+      `;
+
+      const records = [];
+      Object.entries(state.attendance).forEach(([date, recs]) => {
+        if (date.startsWith(month) && recs && recs[id]) records.push(recs[id]);
+      });
+      records.sort((a, b) => a.date.localeCompare(b.date));
+
+      const attBody = document.getElementById("tmAttendanceBody");
+      attBody.innerHTML = records.length ? records.map(r => `
+        <tr>
+          <td><strong>${esc(r.date)}</strong></td>
+          <td>${r.checkIn ? fmt12(r.checkIn) : "—"}</td>
+          <td>${statusBadge(r.status)}</td>
+          <td>${r.lateMinutes ? fmtDur(r.lateMinutes) : "—"}</td>
+          <td>${r.checkOut ? fmt12(r.checkOut) : "—"}</td>
+          <td>${r.checkOutStatus ? statusBadge(r.checkOutStatus) : "—"}</td>
+          <td>${r.overtimeMinutes ? fmtDur(r.overtimeMinutes) : "—"}</td>
+          <td>${esc(r.leaveReason || "—")}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد سجلات في هذا الشهر</td></tr>`;
+
+      const lvs = Object.values(state.leaves)
+        .filter(l => l.teacherId === id && ((l.startDate || "").startsWith(month) || (l.endDate || "").startsWith(month)))
+        .sort((a, b) => (a.startDate || "").localeCompare(b.startDate || ""));
+      document.getElementById("tmLeavesBody").innerHTML = lvs.length ? lvs.map(l => `
+        <tr>
+          <td>${esc(l.type)}</td><td>${esc(l.startDate)}</td><td>${esc(l.endDate)}</td><td>${l.days}</td><td>${esc(l.reason)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">لا توجد إجازات في هذا الشهر</td></tr>`;
+    }
+
+    function exportTeacherProfileCSV() {
+      const id = state.activeTeacherId;
+      const t = state.teachers[id] || { name: id };
+      const month = document.getElementById("tmMonth").value;
+      const rows = [];
+      Object.entries(state.attendance).sort().forEach(([date, recs]) => {
+        if (date.startsWith(month) && recs && recs[id]) {
+          const r = recs[id];
+          rows.push([date, r.checkIn ? fmt12(r.checkIn) : "", r.status, r.lateMinutes || 0, r.checkOut ? fmt12(r.checkOut) : "", r.checkOutStatus || "", r.overtimeMinutes || 0, r.leaveReason || ""]);
+        }
+      });
+      downloadCSV(`teacher_${id}_${month}.csv`, ["التاريخ", "الحضور", "الحالة", "دقائق التأخير", "الخروج", "حالة الخروج", "دقائق الإضافي", "سبب الإجازة"], rows);
+    }
+
+    function printTeacherProfile() {
+      document.body.classList.add("print-teacher");
+      window.print();
+    }
+
+    // LEAVES
+    async function submitLeave() {
+      const teacherId = document.getElementById("leaveTeacher").value;
+      const type = document.getElementById("leaveType").value;
+      const startDate = document.getElementById("leaveStart").value;
+      const endDate = document.getElementById("leaveEnd").value;
+      const reason = document.getElementById("leaveReason").value.trim();
+
+      if (!teacherId || !startDate || !endDate || !reason) {
+        alert("يرجى اختيار الأستاذ وتحديد التواريخ وكتابة سبب الإجازة.");
+        return;
+      }
+      if (endDate < startDate) {
+        alert("تاريخ الانتهاء يجب أن يكون مساوياً أو بعد تاريخ البداية.");
+        return;
+      }
+
+      const teacher = state.teachers[teacherId];
+      const dates = datesBetween(startDate, endDate);
+      const leaveId = `LV-${Date.now()}`;
+      const leaveObj = {
+        id: leaveId, teacherId, teacherName: teacher ? teacher.name : teacherId,
+        type, startDate, endDate, days: dates.length, reason, dates, createdAt: Date.now()
+      };
+
+      try {
+        await fbPut(`leaves/${leaveId}`, leaveObj);
+        state.leaves[leaveId] = leaveObj;
+        for (const d of dates) {
+          const rec = {
+            id: teacherId, name: teacher ? teacher.name : teacherId, phone: teacher ? teacher.phone : teacherId,
+            subject: teacher ? (teacher.subject || "") : "", date: d,
+            checkIn: "", checkInStatus: "إجازة", status: "إجازة", lateMinutes: 0,
+            checkOut: "", checkOutStatus: "", earlyMinutes: 0, overtimeMinutes: 0, workMinutes: 0,
+            leaveId, leaveType: type, leaveReason: reason, source: "admin", updatedAt: Date.now()
+          };
+          await fbPut(`attendance/${d}/${teacherId}`, rec);
+          if (!state.attendance[d]) state.attendance[d] = {};
+          state.attendance[d][teacherId] = rec;
+        }
+        document.getElementById("leaveReason").value = "";
+        renderLeaves();
+        renderDaily();
+        renderTeachers();
+        renderArchive();
+        toast(`تم تسجيل الإجازة (${dates.length} يوم) واحتسابها للأستاذ`);
+      } catch (e) { toast("تعذر تسجيل الإجازة"); }
+    }
+
+    function renderLeaves() {
+      const month = document.getElementById("leaveMonthFilter").value;
+      const tf = document.getElementById("leaveTeacherFilter").value;
+      const list = Object.values(state.leaves)
+        .filter(l => {
+          const matchM = !month || (l.startDate || "").startsWith(month) || (l.endDate || "").startsWith(month);
+          const matchT = !tf || l.teacherId === tf;
+          return matchM && matchT;
+        })
+        .sort((a, b) => (b.startDate || "").localeCompare(a.startDate || ""));
+
+      const tbody = document.getElementById("leavesTableBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px;">لا توجد إجازات مسجلة</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(l => `
+        <tr>
+          <td><strong>${esc(l.teacherName)}</strong></td>
+          <td><span class="badge b-sky">${esc(l.type)}</span></td>
+          <td>${esc(l.startDate)}</td>
+          <td>${esc(l.endDate)}</td>
+          <td><strong>${l.days}</strong></td>
+          <td>${esc(l.reason)}</td>
+          <td class="no-print">
+            <button class="btn btn-danger btn-sm" onclick="deleteLeave('${esc(l.id)}')"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function deleteLeave(leaveId) {
+      const l = state.leaves[leaveId];
+      if (!l || !confirm("هل تريد إلغاء هذه الإجازة وحذفها من سجل الأستاذ؟")) return;
+      try {
+        await fbDelete(`leaves/${leaveId}`);
+        for (const d of (l.dates || [])) {
+          const cur = (state.attendance[d] || {})[l.teacherId];
+          if (cur && cur.leaveId === leaveId) {
+            await fbDelete(`attendance/${d}/${l.teacherId}`);
+            delete state.attendance[d][l.teacherId];
+          }
+        }
+        delete state.leaves[leaveId];
+        renderLeaves();
+        renderDaily();
+        renderTeachers();
+        renderArchive();
+        toast("تم إلغاء الإجازة");
+      } catch (e) { toast("تعذر إلغاء الإجازة"); }
+    }
+
+    function exportLeavesCSV() {
+      const month = document.getElementById("leaveMonthFilter").value;
+      const rows = Object.values(state.leaves)
+        .filter(l => !month || (l.startDate || "").startsWith(month))
+        .map(l => [l.teacherName, l.type, l.startDate, l.endDate, l.days, l.reason]);
+      downloadCSV(`leaves_${month || "all"}.csv`, ["الأستاذ", "النوع", "من", "إلى", "الأيام", "السبب"], rows);
+    }
+
+    // ARCHIVE
+    function switchArchiveSub(sub, btn) {
+      state.archiveSub = sub;
+      document.querySelectorAll(".subtab").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderArchive();
+    }
+
+    function renderArchive() {
+      const month = document.getElementById("archiveMonth").value || getBaghdadNow().monthStr;
+      const tf = document.getElementById("archiveTeacherFilter").value;
+
+      let totPresent = 0, totLate = 0, totAbsent = 0, totLeave = 0, totLateMin = 0, totOT = 0, totEarlyOut = 0;
+      const detailRows = [];
+
+      Object.entries(state.attendance).sort().forEach(([date, recs]) => {
+        if (!date.startsWith(month) || !recs) return;
+        Object.values(recs).forEach(r => {
+          if (tf && r.id !== tf) return;
+          detailRows.push(r);
+          if (r.status === "حضور طبيعي") totPresent++;
+          else if (r.status === "متأخر") totLate++;
+          else if (r.status === "غياب") totAbsent++;
+          else if (r.status === "إجازة") totLeave++;
+          if (r.checkOutStatus === "خروج مبكر") totEarlyOut++;
+          totLateMin += (r.lateMinutes || 0);
+          totOT += (r.overtimeMinutes || 0);
+        });
+      });
+
+      document.getElementById("archiveKpis").innerHTML = `
+        <div class="kpi"><div><small>حضور طبيعي</small><strong style="color:var(--success);">${totPresent}</strong></div></div>
+        <div class="kpi"><div><small>تأخيرات (${fmtDur(totLateMin)})</small><strong style="color:var(--gold);">${totLate}</strong></div></div>
+        <div class="kpi"><div><small>غياب</small><strong style="color:var(--danger);">${totAbsent}</strong></div></div>
+        <div class="kpi"><div><small>أيام إجازة</small><strong style="color:var(--sky);">${totLeave}</strong></div></div>
+        <div class="kpi"><div><small>خروج مبكر</small><strong style="color:var(--gold);">${totEarlyOut}</strong></div></div>
+        <div class="kpi"><div><small>إجمالي العمل الإضافي</small><strong style="color:var(--sky);font-size:1.2rem;">${fmtDur(totOT)}</strong></div></div>
+      `;
+
+      const container = document.getElementById("archiveTableContainer");
+
+      if (state.archiveSub === "summary") {
+        const teacherIds = tf ? [tf] : Object.keys({ ...state.teachers });
+        detailRows.forEach(r => { if (!tf && !teacherIds.includes(r.id)) teacherIds.push(r.id); });
+        const rowsHtml = teacherIds.map(id => {
+          const t = state.teachers[id] || { name: id, subject: "—" };
+          const s = computeTeacherStats(id, month);
+          return `
+            <tr>
+              <td><strong>${esc(t.name)}</strong></td>
+              <td>${esc(t.subject || "—")}</td>
+              <td style="color:var(--success);font-weight:700;">${s.present}</td>
+              <td style="color:var(--gold);font-weight:700;">${s.late}</td>
+              <td style="color:var(--danger);font-weight:700;">${s.absent}</td>
+              <td style="color:var(--sky);font-weight:700;">${s.leave}</td>
+              <td>${s.earlyOut}</td>
+              <td>${fmtDur(s.lateMin)}</td>
+              <td style="color:var(--sky);font-weight:700;">${fmtDur(s.otMin)}</td>
+              <td>${fmtDur(s.workMin)}</td>
+              <td class="no-print"><button class="btn btn-sm" onclick="openTeacherModal('${esc(id)}')"><i class="fa-solid fa-folder-open"></i></button></td>
+            </tr>
+          `;
+        }).join("");
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>الأستاذ</th><th>المادة</th><th>حضور طبيعي</th><th>متأخر</th><th>غياب</th><th>إجازة</th>
+                <th>خروج مبكر</th><th>مجموع التأخير</th><th>مجموع الإضافي</th><th>إجمالي الدوام</th><th class="no-print">السجل</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml || `<tr><td colspan="11" style="text-align:center;color:var(--muted);">لا توجد بيانات</td></tr>`}</tbody>
+          </table>`;
+        return;
+      }
+
+      if (state.archiveSub === "details") {
+        const rowsHtml = detailRows.map(r => `
+          <tr>
+            <td><strong>${esc(r.date)}</strong></td>
+            <td>${esc(r.name)}</td>
+            <td>${r.checkIn ? fmt12(r.checkIn) : "—"}</td>
+            <td>${statusBadge(r.status)}</td>
+            <td>${r.lateMinutes ? fmtDur(r.lateMinutes) : "—"}</td>
+            <td>${r.checkOut ? fmt12(r.checkOut) : "—"}</td>
+            <td>${r.checkOutStatus ? statusBadge(r.checkOutStatus) : "—"}</td>
+            <td>${r.overtimeMinutes ? fmtDur(r.overtimeMinutes) : "—"}</td>
+            <td>${esc(r.leaveReason || "—")}</td>
+          </tr>
+        `).join("");
+        container.innerHTML = `
+          <table>
+            <thead><tr><th>التاريخ</th><th>الأستاذ</th><th>الحضور</th><th>الحالة</th><th>التأخير</th><th>الخروج</th><th>حالة الخروج</th><th>الإضافي</th><th>سبب الإجازة</th></tr></thead>
+            <tbody>${rowsHtml || `<tr><td colspan="9" style="text-align:center;color:var(--muted);">لا توجد سجلات لهذا الشهر</td></tr>`}</tbody>
+          </table>`;
+        return;
+      }
+
+      const lvs = Object.values(state.leaves).filter(l => {
+        const okM = (l.startDate || "").startsWith(month) || (l.endDate || "").startsWith(month);
+        return okM && (!tf || l.teacherId === tf);
+      });
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>الأستاذ</th><th>النوع</th><th>من</th><th>إلى</th><th>الأيام</th><th>السبب</th></tr></thead>
+          <tbody>${lvs.length ? lvs.map(l => `
+            <tr><td><strong>${esc(l.teacherName)}</strong></td><td>${esc(l.type)}</td><td>${esc(l.startDate)}</td><td>${esc(l.endDate)}</td><td>${l.days}</td><td>${esc(l.reason)}</td></tr>
+          `).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد إجازات في هذا الشهر</td></tr>`}</tbody>
+        </table>`;
+    }
+
+    function exportActiveArchiveCSV() {
+      const month = document.getElementById("archiveMonth").value || getBaghdadNow().monthStr;
+      const tf = document.getElementById("archiveTeacherFilter").value;
+      if (state.archiveSub === "summary") {
+        const ids = tf ? [tf] : Object.keys(state.teachers);
+        const rows = ids.map(id => {
+          const t = state.teachers[id] || { name: id, subject: "" };
+          const s = computeTeacherStats(id, month);
+          return [t.name, t.subject || "", s.present, s.late, s.absent, s.leave, s.earlyOut, s.lateMin, s.otMin, s.workMin];
+        });
+        downloadCSV(`monthly_summary_${month}.csv`, ["الأستاذ", "المادة", "حضور طبيعي", "متأخر", "غياب", "إجازة", "خروج مبكر", "دقائق التأخير", "دقائق الإضافي", "دقائق الدوام"], rows);
+        return;
+      }
+      if (state.archiveSub === "leaves") {
+        const rows = Object.values(state.leaves)
+          .filter(l => ((l.startDate || "").startsWith(month) || (l.endDate || "").startsWith(month)) && (!tf || l.teacherId === tf))
+          .map(l => [l.teacherName, l.type, l.startDate, l.endDate, l.days, l.reason]);
+        downloadCSV(`monthly_leaves_${month}.csv`, ["الأستاذ", "النوع", "من", "إلى", "الأيام", "السبب"], rows);
+        return;
+      }
+      const rows = [];
+      Object.entries(state.attendance).sort().forEach(([date, recs]) => {
+        if (!date.startsWith(month) || !recs) return;
+        Object.values(recs).forEach(r => {
+          if (tf && r.id !== tf) return;
+          rows.push([date, r.name, r.checkIn ? fmt12(r.checkIn) : "", r.status, r.lateMinutes || 0, r.checkOut ? fmt12(r.checkOut) : "", r.checkOutStatus || "", r.overtimeMinutes || 0, r.leaveReason || ""]);
+        });
+      });
+      downloadCSV(`monthly_details_${month}.csv`, ["التاريخ", "الأستاذ", "الحضور", "الحالة", "دقائق التأخير", "الخروج", "حالة الخروج", "دقائق الإضافي", "سبب الإجازة"], rows);
+    }
+
+    // QR POSTER
+    function generateQR() {
+      const url = document.getElementById("qrUrlInput").value.trim();
+      if (!url) { alert("أدخل رابط صفحة checkin.html أولاً"); return; }
+      const holder = document.getElementById("qrcode");
+      holder.innerHTML = "";
+      qrInstance = new QRCode(holder, {
+        text: url, width: 240, height: 240,
+        colorDark: "#0b1930", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H
+      });
+      document.getElementById("qrUrlDisplay").textContent = url;
+    }
+
+    function printPoster() {
+      if (!document.getElementById("qrcode").innerHTML) generateQR();
+      document.body.classList.add("print-poster");
+      window.print();
+    }
+
+    function printSection(subtitle) {
+      document.getElementById("printSub").textContent = `${subtitle} | تاريخ الطباعة: ${getBaghdadNow().dateStr}`;
+      document.body.classList.remove("print-poster", "print-teacher");
+      window.print();
+    }
+
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("print-poster", "print-teacher");
+    });
+
+    // SETTINGS
+    function populateSettingsForm() {
+      const s = state.settings;
+      const sc = s.schedule;
+      document.getElementById("setInstName").value = s.instituteName || "";
+      document.getElementById("setResetPin").value = s.resetPin || "1234";
+      document.getElementById("setNormalInStart").value = sc.normalInStart;
+      document.getElementById("setNormalInEnd").value = sc.normalInEnd;
+      document.getElementById("setLateInEnd").value = sc.lateInEnd;
+      document.getElementById("setEarlyOutStart").value = sc.earlyOutStart;
+      document.getElementById("setNormalOutStart").value = sc.normalOutStart;
+      document.getElementById("setNormalOutEnd").value = sc.normalOutEnd;
+      document.getElementById("setAdminUser").value = (s.admin && s.admin.username) ? s.admin.username : "Admin";
+    }
+
+    async function saveGeneralSettings() {
+      const payload = {
+        instituteName: document.getElementById("setInstName").value.trim() || "معهد كامبريدج البريطاني",
+        resetPin: document.getElementById("setResetPin").value.trim() || "1234",
+        schedule: {
+          normalInStart: document.getElementById("setNormalInStart").value || "14:00",
+          normalInEnd: document.getElementById("setNormalInEnd").value || "15:30",
+          lateInEnd: document.getElementById("setLateInEnd").value || "16:30",
+          earlyOutStart: document.getElementById("setEarlyOutStart").value || "17:00",
+          normalOutStart: document.getElementById("setNormalOutStart").value || "19:00",
+          normalOutEnd: document.getElementById("setNormalOutEnd").value || "20:00"
+        }
+      };
+      try {
+        await fbPatch("settings", payload);
+        state.settings = { ...state.settings, ...payload };
+        syncBranding();
+        toast("تم حفظ الإعدادات وأوقات الدوام");
+      } catch (e) { toast("تعذر حفظ الإعدادات"); }
+    }
+
+    async function saveAdminCreds() {
+      const u = document.getElementById("setAdminUser").value.trim();
+      const p = document.getElementById("setAdminPass").value;
+      if (!u) { alert("اسم المستخدم مطلوب"); return; }
+      try {
+        const curHash = (state.settings.admin && state.settings.admin.passHash) ? state.settings.admin.passHash : await sha256("Admin");
+        const passHash = p ? await sha256(p) : curHash;
+        await fbPut("settings/admin", { username: u, passHash });
+        state.settings.admin = { username: u, passHash };
+        document.getElementById("setAdminPass").value = "";
+        toast("تم تحديث بيانات دخول الأدمن بنجاح");
+      } catch (e) { toast("تعذر التحديث"); }
+    }
+
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `attendance_backup_${getBaghdadNow().dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem(CONFIG.THEME_KEY, document.body.classList.contains("dark") ? "dark" : "light");
+      syncThemeIcon();
+    }
+
+    function syncThemeIcon() {
+      document.getElementById("themeBtn").innerHTML = document.body.classList.contains("dark")
+        ? `<i class="fa-solid fa-sun"></i>` : `<i class="fa-solid fa-moon"></i>`;
+    }
+
+    // Boot
+    (function init() {
+      if (localStorage.getItem(CONFIG.THEME_KEY) === "dark") document.body.classList.add("dark");
+      syncThemeIcon();
+      document.getElementById("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") attemptLogin(); });
+      if (sessionStorage.getItem(CONFIG.SESSION_KEY)) enterApp();
+    })();
+  </script>
+</body>
+</html>
