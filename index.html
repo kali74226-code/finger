@@ -119,6 +119,20 @@
       box-shadow: 0 10px 22px rgba(29, 78, 216, 0.25);
     }
     .scan-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .scan-retry-btn {
+      margin-top: 18px;
+      padding: 10px 22px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--primary);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
     .scan-err { color: var(--danger); font-size: 0.86rem; font-weight: 700; margin-top: 8px; min-height: 20px; }
     .scan-icon-circle {
       width: 78px;
@@ -281,7 +295,7 @@
       flex-wrap: wrap;
       border-radius: 18px;
       padding: 18px 22px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       border: 1px solid var(--border);
       box-shadow: var(--shadow);
     }
@@ -289,6 +303,42 @@
     .mode-banner.is-out { background: linear-gradient(135deg, rgba(217, 119, 6, 0.16), rgba(220, 38, 38, 0.06)); border-color: rgba(217, 119, 6, 0.45); }
     .mode-banner h3 { margin: 0; font-size: 1.08rem; display: flex; align-items: center; gap: 8px; }
     .mode-banner p { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+
+    .auto-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-radius: 14px;
+      padding: 11px 16px;
+      margin-bottom: 16px;
+      background: rgba(2, 132, 199, 0.08);
+      border: 1px solid rgba(2, 132, 199, 0.28);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auto-pill.is-off {
+      background: rgba(100, 116, 139, 0.09);
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .geo-alert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      background: rgba(217, 119, 6, 0.12);
+      border: 1px solid rgba(217, 119, 6, 0.38);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
 
     .btn {
       padding: 9px 15px;
@@ -303,6 +353,7 @@
       align-items: center;
       gap: 7px;
       transition: 0.15s;
+      text-decoration: none;
     }
     .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: linear-gradient(135deg, #1d4ed8, #0284c7); color: #fff; border: none; }
@@ -324,9 +375,71 @@
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     textarea { width: 100%; resize: vertical; min-height: 76px; }
 
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .check-row strong { display: block; font-size: 0.92rem; }
+    .check-row small { display: block; color: var(--muted); font-size: 0.8rem; }
+
+    .workdays-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .wd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .wd-chip input { width: 16px; height: 16px; accent-color: var(--primary); margin: 0; }
+    .holiday-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(2, 132, 199, 0.28);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .holiday-chip button {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -341,8 +454,8 @@
       box-shadow: var(--shadow);
     }
     .kpi small { color: var(--muted); font-size: 0.82rem; font-weight: 700; display: block; }
-    .kpi strong { font-size: 1.62rem; font-weight: 800; }
-    .kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.18rem; }
+    .kpi strong { font-size: 1.56rem; font-weight: 800; }
+    .kpi-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.15rem; }
 
     .panel {
       background: var(--card);
@@ -367,8 +480,8 @@
     .field input, .field select, .field textarea { width: 100%; }
 
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; text-align: right; min-width: 720px; }
-    th, td { padding: 12px 13px; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; text-align: right; min-width: 820px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); font-size: 0.86rem; vertical-align: middle; }
     th { background: rgba(29, 78, 216, 0.05); color: var(--muted); font-weight: 800; white-space: nowrap; }
     tbody tr:hover { background: rgba(2, 132, 199, 0.04); }
     .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
@@ -377,6 +490,22 @@
     .b-red { background: rgba(220, 38, 38, 0.14); color: var(--danger); }
     .b-sky { background: rgba(2, 132, 199, 0.14); color: var(--sky); }
     .b-gray { background: rgba(100, 116, 139, 0.14); color: var(--muted); }
+    .auto-tag { display: block; font-size: 0.71rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: rgba(29, 78, 216, 0.09);
+      border: 1px solid rgba(29, 78, 216, 0.2);
+      white-space: nowrap;
+    }
+    .map-link:hover { background: rgba(29, 78, 216, 0.16); }
 
     .teacher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
     .teacher-card {
@@ -499,7 +628,7 @@
     }
     .modal-box {
       width: 100%;
-      max-width: 960px;
+      max-width: 1020px;
       max-height: 90vh;
       overflow-y: auto;
       background: var(--card);
@@ -536,7 +665,7 @@
 
     @media print {
       body { background: #fff !important; color: #000 !important; }
-      .sidebar, .topbar, .no-print, #toast, .mode-banner, #loginScreen, #scanScreen { display: none !important; }
+      .sidebar, .topbar, .no-print, #toast, .mode-banner, .auto-pill, .geo-alert, #loginScreen, #scanScreen { display: none !important; }
       .main-area { padding: 0 !important; }
       .panel { box-shadow: none !important; border: 1px solid #cbd5e1 !important; background: #fff !important; }
       .print-header { display: block !important; }
@@ -570,7 +699,7 @@
     <div class="scan-card">
       <div id="scanLoading">
         <div class="scan-spinner"></div>
-        <p style="margin:0;color:var(--muted);font-weight:700;">جاري التحقق...</p>
+        <p style="margin:0;color:var(--muted);font-weight:700;" id="scanLoadingText">جاري التحقق...</p>
       </div>
 
       <div id="scanRegister" class="hide">
@@ -594,6 +723,9 @@
       <div id="scanMessage" class="hide">
         <div class="scan-icon-circle ic-ok" id="scanMsgIcon"><i class="fa-solid fa-check"></i></div>
         <p class="scan-only-text" id="scanMsgText"></p>
+        <button class="scan-retry-btn hide" id="scanRetryBtn" onclick="runScanFlow()">
+          <i class="fa-solid fa-rotate-right"></i> إعادة المحاولة
+        </button>
       </div>
     </div>
   </div>
@@ -641,7 +773,7 @@
         <i class="fa-solid fa-box-archive"></i> الأرشيف والتقارير
       </button>
       <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">
-        <i class="fa-solid fa-gear"></i> الإعدادات
+        <i class="fa-solid fa-gear"></i> الإعدادات والموقع
       </button>
 
       <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(148,163,184,0.16);">
@@ -684,10 +816,24 @@
       <div class="mode-banner is-in" id="modeBanner">
         <div>
           <h3 id="modeTitle"><i class="fa-solid fa-circle-dot" style="color:var(--success);"></i> وضع الباركود الحالي: تسجيل حضور</h3>
-          <p id="modeDesc">أي أستاذ يمسح الباركود الآن سيتم تسجيل حضوره (مرة واحدة فقط في اليوم).</p>
+          <p id="modeDesc">أي أستاذ يمسح الباركود الآن سيتم تسجيل حضوره مع حفظ الموقع الجغرافي (مرة واحدة فقط في اليوم).</p>
         </div>
         <button class="btn btn-gold" id="toggleModeBtn" onclick="toggleScanMode()">
           <i class="fa-solid fa-right-from-bracket"></i> تحويل المسح الآن إلى (خروج)
+        </button>
+      </div>
+
+      <!-- Smart Auto-Absent Status Strip -->
+      <div class="auto-pill no-print" id="autoAbsentBanner" onclick="switchTab('settings', document.querySelector('.nav-btn[data-tab=settings]'))">
+        <span id="autoStatusText"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--sky);"></i> جاري تحميل حالة الرصد التلقائي...</span>
+        <span style="color:var(--primary);font-size:0.8rem;">تعديل الإعدادات <i class="fa-solid fa-chevron-left"></i></span>
+      </div>
+
+      <!-- Alert if Institute GPS Not Configured -->
+      <div class="geo-alert hide no-print" id="geoNotSetAlert">
+        <span><i class="fa-solid fa-location-crosshairs" style="color:var(--gold);"></i> لم يتم تحديد موقع المعهد بعد — النظام يحفظ مواقع التسجيل حالياً دون منع التسجيل من الخارج.</span>
+        <button class="btn btn-gold btn-sm" onclick="switchTab('settings', document.querySelector('.nav-btn[data-tab=settings]'))">
+          <i class="fa-solid fa-map-pin"></i> تحديد موقع المعهد الآن
         </button>
       </div>
 
@@ -699,6 +845,9 @@
           <div class="panel-head">
             <h3><i class="fa-solid fa-list-check"></i> جدول حضور اليوم</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-sm" onclick="runSmartAutoAbsent(true, true)">
+                <i class="fa-solid fa-robot"></i> فحص الغياب التلقائي الآن
+              </button>
               <button class="btn btn-danger btn-sm" onclick="markUnrecordedAbsent()">
                 <i class="fa-solid fa-user-xmark"></i> رصد غير المسجلين كغياب
               </button>
@@ -718,11 +867,13 @@
               <option value="">كل الحالات</option>
               <option value="حضور طبيعي">حضور طبيعي</option>
               <option value="متأخر">متأخر</option>
-              <option value="غياب">غياب</option>
+              <option value="غياب">غياب (الكل)</option>
+              <option value="غياب تلقائي">غياب تلقائي فقط</option>
               <option value="إجازة">إجازة</option>
               <option value="خروج مبكر">خروج مبكر</option>
               <option value="خروج طبيعي">خروج طبيعي</option>
               <option value="عمل إضافي">عمل إضافي</option>
+              <option value="خارج النطاق">خارج النطاق (الموقع)</option>
             </select>
           </div>
 
@@ -739,6 +890,7 @@
                   <th>حالة الخروج</th>
                   <th>العمل الإضافي</th>
                   <th>ساعات الدوام</th>
+                  <th>الموقع</th>
                   <th class="no-print">إجراءات</th>
                 </tr>
               </thead>
@@ -872,8 +1024,119 @@
         </div>
       </section>
 
-      <!-- TAB 5: SETTINGS -->
+      <!-- TAB 5: SETTINGS & LOCATION -->
       <section class="tab-section hide" id="tab-settings">
+        <!-- SMART AUTO-ABSENT PANEL -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-robot" style="color:var(--sky);"></i> الرصد التلقائي الذكي للغياب</h3>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="setAutoEnabled">
+            <span>
+              <strong>تفعيل تسجيل الغياب تلقائياً لمن لم يُسجّل حضوره</strong>
+              <small>يفحص النظام أيام العمل بعد وقت انتهاء اليوم ويعوّض أي أيام فائتة عند فتح اللوحة، مع استثناء الإجازات والعطل.</small>
+            </span>
+          </label>
+
+          <div class="form-grid" style="margin-top:12px;">
+            <div class="field">
+              <label>وقت انتهاء اليوم وتسجيل الغياب التلقائي</label>
+              <input type="time" id="setAutoCutoff">
+              <small style="color:var(--muted);font-size:0.75rem;">الافتراضي 8:05 م (بعد نهاية الدوام)، أو اضبطه 11:59 م لنهاية اليوم.</small>
+            </div>
+            <div class="field">
+              <label>تاريخ بدء احتساب الغياب التلقائي</label>
+              <input type="date" id="setAutoStartDate">
+              <small style="color:var(--muted);font-size:0.75rem;">لا تُحتسب غيابات تلقائية للأيام التي تسبق هذا التاريخ.</small>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label style="display:block;font-size:0.84rem;font-weight:700;color:var(--muted);">أيام الدوام الرسمية (الأيام غير المحددة لا يُحتسب فيها غياب):</label>
+            <div class="workdays-grid" id="workdaysContainer"></div>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px dashed var(--border);">
+            <label style="display:block;font-size:0.84rem;font-weight:700;color:var(--muted);margin-bottom:8px;">العطل الرسمية والمناسبات (استثناء من الغياب التلقائي):</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="date" id="holidayDateInput">
+              <input type="text" id="holidayNoteInput" placeholder="سبب / اسم العطلة (اختياري)" style="min-width:210px;">
+              <button class="btn btn-sm btn-primary" type="button" onclick="addHoliday()">
+                <i class="fa-solid fa-plus"></i> إضافة عطلة
+              </button>
+            </div>
+            <div id="holidaysList" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+            <button class="btn btn-primary" onclick="saveAutoAbsentSettings()">
+              <i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات الرصد التلقائي
+            </button>
+            <button class="btn btn-gold" onclick="runSmartAutoAbsent(true, true)">
+              <i class="fa-solid fa-play"></i> تشغيل الفحص التلقائي الآن
+            </button>
+          </div>
+          <small style="display:block;color:var(--muted);margin-top:10px;line-height:1.7;">
+            ملاحظة: يتم الحذف والاستثناء بذكاء — عند حذف غياب تلقائي من جدول اليوم لن يعيد النظام تسجيله تلقائياً لنفس اليوم. ولتنفيذ الفحص تلقائياً حتى في حال عدم فتح اللوحة لأيام متتالية، يعالج النظام الأيام الفائتة فور فتحها.
+          </small>
+        </div>
+
+        <!-- GPS PANEL -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3><i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> موقع المعهد ومنع التسجيل من الخارج (GPS)</h3>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="setRequireGps">
+            <span>
+              <strong>إلزام تفعيل الموقع (GPS) عند مسح الباركود</strong>
+              <small>عند التفعيل، لا يُحفظ تسجيل الحضور أو الخروج إذا رفض الأستاذ إذن الموقع في المتصفح.</small>
+            </span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="setBlockOutside">
+            <span>
+              <strong>منع التسجيل خارج نطاق المعهد</strong>
+              <small>عند إيقاف هذا الخيار، يُقبل التسجيل مع حفظ الموقع وتنبيه أحمر (خارج النطاق) في لوحة الإدارة.</small>
+            </span>
+          </label>
+
+          <div class="form-grid" style="margin-top:14px;">
+            <div class="field">
+              <label>خط العرض (Latitude)</label>
+              <input type="number" step="any" id="setGeoLat" placeholder="مثال: 30.508500">
+            </div>
+            <div class="field">
+              <label>خط الطول (Longitude)</label>
+              <input type="number" step="any" id="setGeoLng" placeholder="مثال: 47.783400">
+            </div>
+            <div class="field">
+              <label>نصف القطر المسموح (متر)</label>
+              <input type="number" min="20" max="5000" id="setGeoRadius" placeholder="100">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn btn-gold" onclick="captureInstituteLocation()">
+              <i class="fa-solid fa-location-crosshairs"></i> التقاط موقعي الحالي كموقع للمعهد
+            </button>
+            <button class="btn" onclick="previewInstituteMap()">
+              <i class="fa-solid fa-map-location-dot"></i> معاينة الموقع على خريطة جوجل
+            </button>
+            <button class="btn btn-primary" onclick="saveGeneralSettings()">
+              <i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات الموقع والدوام
+            </button>
+          </div>
+          <small style="display:block;color:var(--muted);margin-top:10px;">
+            ملاحظة: دقة الـ GPS داخل المباني قد تتفاوت عادةً بين 20 و80 متراً تقريباً؛ يُنصح بضبط نصف القطر بين 100 و150 متراً لتقليل الرفض الخاطئ للأساتذة داخل القاعات.
+          </small>
+        </div>
+
+        <!-- GENERAL SETTINGS PANEL -->
         <div class="panel">
           <div class="panel-head"><h3><i class="fa-solid fa-building"></i> الإعدادات العامة وأوقات الدوام</h3></div>
           <div class="form-grid">
@@ -911,6 +1174,7 @@
           </button>
         </div>
 
+        <!-- ADMIN CREDENTIALS PANEL -->
         <div class="panel">
           <div class="panel-head"><h3><i class="fa-solid fa-key"></i> بيانات دخول الأدمن</h3></div>
           <div class="form-grid">
@@ -983,6 +1247,7 @@
               <th>الخروج</th>
               <th>حالة الخروج</th>
               <th>إضافي</th>
+              <th>الموقع</th>
               <th>ملاحظة / سبب الإجازة</th>
             </tr>
           </thead>
@@ -1035,6 +1300,32 @@
       normalOutEnd: "20:00"
     };
 
+    const DEFAULT_GEO = {
+      requireGps: true,
+      blockOutside: true,
+      lat: null,
+      lng: null,
+      radiusMeters: 100
+    };
+
+    const DEFAULT_AUTO_ABSENT = {
+      enabled: true,
+      cutoffTime: "20:05",
+      startDate: "",
+      workDays: [6, 0, 1, 2, 3, 4],
+      holidays: []
+    };
+
+    const WORKDAY_DEFS = [
+      { day: 6, label: "السبت" },
+      { day: 0, label: "الأحد" },
+      { day: 1, label: "الاثنين" },
+      { day: 2, label: "الثلاثاء" },
+      { day: 3, label: "الأربعاء" },
+      { day: 4, label: "الخميس" },
+      { day: 5, label: "الجمعة" }
+    ];
+
     const params = new URLSearchParams(window.location.search);
     const IS_SCAN_VIEW = params.has("scan");
     const IS_RESET_SCAN = params.get("reset") === "1";
@@ -1044,16 +1335,21 @@
         instituteName: "معهد كامبريدج البريطاني",
         scanMode: "checkin",
         schedule: { ...DEFAULT_SCHEDULE },
+        geo: { ...DEFAULT_GEO },
+        autoAbsent: { ...DEFAULT_AUTO_ABSENT },
         admin: null
       },
       teachers: {},
       attendance: {},
       leaves: {},
+      exemptions: {},
       archiveSub: "summary",
       activeTeacherId: null
     };
 
     let selectedDate = "";
+    let serverTimeOffset = 0;
+    let autoAbsentRunning = false;
 
     function fbUrl(path) {
       const base = CONFIG.FIREBASE_URL.replace(/\/+$/, "");
@@ -1094,10 +1390,17 @@
         });
         if (res.ok) {
           const val = await res.json();
-          if (typeof val === "number" && val > 1700000000000) return val;
+          if (typeof val === "number" && val > 1700000000000) {
+            serverTimeOffset = val - Date.now();
+            return val;
+          }
         }
       } catch (e) {}
-      return Date.now();
+      return Date.now() + serverTimeOffset;
+    }
+
+    function getApproxServerEpoch() {
+      return Date.now() + serverTimeOffset;
     }
 
     function esc(s) {
@@ -1107,9 +1410,7 @@
     }
 
     async function sha256(text) {
-      if (!window.crypto || !crypto.subtle) {
-        throw new Error("HTTPS_REQUIRED");
-      }
+      if (!window.crypto || !crypto.subtle) throw new Error("HTTPS_REQUIRED");
       const enc = new TextEncoder().encode(text);
       const buf = await crypto.subtle.digest("SHA-256", enc);
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -1135,6 +1436,16 @@
       };
     }
 
+    function addDaysUTC(dateStr, days) {
+      const d = new Date(dateStr + "T12:00:00Z");
+      d.setUTCDate(d.getUTCDate() + days);
+      return d.toISOString().split("T")[0];
+    }
+
+    function getDayOfWeek(dateStr) {
+      return new Date(dateStr + "T12:00:00Z").getUTCDay();
+    }
+
     function parseHM(hm) {
       if (!hm) return 0;
       const [h, m] = String(hm).split(":").map(Number);
@@ -1158,6 +1469,351 @@
       if (h === 0) return `${r} د`;
       if (r === 0) return `${h} س`;
       return `${h} س ${r} د`;
+    }
+
+    function sourceLabel(src) {
+      if (src === "auto-absent") return "رصد تلقائي";
+      if (src === "admin") return "يدوي (الإدارة)";
+      return "باركود";
+    }
+
+    function renderAutoTag(r) {
+      if (r && r.source === "auto-absent") {
+        return `<span class="auto-tag"><i class="fa-solid fa-robot"></i> رصد تلقائي</span>`;
+      }
+      return "";
+    }
+
+    /* =========================================
+       SMART AUTO-ABSENT ENGINE
+    ========================================= */
+    function normalizeAutoAbsent(raw, fallbackStartDate) {
+      const r = raw || {};
+      const workDays = Array.isArray(r.workDays)
+        ? r.workDays.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6)
+        : [6, 0, 1, 2, 3, 4];
+      const holidays = Array.isArray(r.holidays)
+        ? r.holidays
+            .map(h => typeof h === "string" ? { date: h, note: "عطلة رسمية" } : { date: h && h.date, note: (h && h.note) || "عطلة رسمية" })
+            .filter(h => h && typeof h.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(h.date))
+            .sort((a, b) => a.date.localeCompare(b.date))
+        : [];
+      return {
+        enabled: r.enabled !== false,
+        cutoffTime: (typeof r.cutoffTime === "string" && /^\d{2}:\d{2}$/.test(r.cutoffTime)) ? r.cutoffTime : "20:05",
+        startDate: (typeof r.startDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.startDate)) ? r.startDate : fallbackStartDate,
+        workDays,
+        holidays
+      };
+    }
+
+    function hasLeaveOnDate(teacherId, dateStr) {
+      return Object.values(state.leaves || {}).some(l =>
+        l && l.teacherId === teacherId &&
+        ((Array.isArray(l.dates) && l.dates.includes(dateStr)) ||
+         (l.startDate && l.endDate && dateStr >= l.startDate && dateStr <= l.endDate))
+      );
+    }
+
+    function isTeacherEligibleForDate(t, dateStr, cutoffTime) {
+      if (!t || t.active === false) return false;
+      if (typeof t.createdAt === "number" && t.createdAt > 1600000000000) {
+        const p = getBaghdadParts(t.createdAt);
+        if (p.dateStr > dateStr) return false;
+        if (p.dateStr === dateStr && p.totalMin >= parseHM(cutoffTime)) return false;
+      }
+      return true;
+    }
+
+    function getAutoAbsentCandidateDates(nowParts, cfg) {
+      if (!cfg || !cfg.enabled) return [];
+      const cutoffMin = parseHM(cfg.cutoffTime || "20:05");
+      const includeToday = nowParts.totalMin >= cutoffMin;
+      const endDate = includeToday ? nowParts.dateStr : addDaysUTC(nowParts.dateStr, -1);
+      const startDate = cfg.startDate || nowParts.dateStr;
+      if (startDate > endDate) return [];
+      const minStart = addDaysUTC(endDate, -60);
+      const effStart = startDate < minStart ? minStart : startDate;
+      const holidaySet = new Set((cfg.holidays || []).map(h => h.date));
+      return datesBetween(effStart, endDate).filter(d =>
+        cfg.workDays.includes(getDayOfWeek(d)) && !holidaySet.has(d)
+      );
+    }
+
+    function findMissingTeachersLocal(dateStr, cfg) {
+      const dayObj = state.attendance[dateStr] || {};
+      const exObj = state.exemptions[dateStr] || {};
+      return Object.values(state.teachers).filter(t =>
+        isTeacherEligibleForDate(t, dateStr, cfg.cutoffTime) &&
+        !dayObj[t.id] &&
+        !hasLeaveOnDate(t.id, dateStr) &&
+        !exObj[t.id]
+      );
+    }
+
+    function syncAutoBanner() {
+      const el = document.getElementById("autoAbsentBanner");
+      const txt = document.getElementById("autoStatusText");
+      const cfg = state.settings.autoAbsent;
+      if (!cfg || !cfg.enabled) {
+        el.classList.add("is-off");
+        txt.innerHTML = `<i class="fa-solid fa-robot"></i> الرصد التلقائي للغياب متوقف حالياً`;
+        return;
+      }
+      el.classList.remove("is-off");
+      const offDays = WORKDAY_DEFS.filter(w => !cfg.workDays.includes(w.day)).map(w => w.label);
+      const offTxt = offDays.length ? `مع استثناء: ${offDays.join("، ")}` : "كل أيام الأسبوع";
+      const holTxt = cfg.holidays.length ? ` و${cfg.holidays.length} عطلة رسمية` : "";
+      txt.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles" style="color:var(--sky);"></i> الرصد التلقائي مفعّل: يُسجَّل الغياب بعد <strong>${fmt12(cfg.cutoffTime)}</strong> (${offTxt}${holTxt})`;
+    }
+
+    async function runSmartAutoAbsent(showNoChangeToast = false, useFreshData = false) {
+      if (autoAbsentRunning) return;
+      autoAbsentRunning = true;
+      try {
+        const epoch = await getServerEpochMs();
+        const now = getBaghdadParts(epoch);
+
+        if (useFreshData) {
+          const [rawCfg, teachers, leaves, exemptions] = await Promise.all([
+            fbGet("settings/autoAbsent").catch(() => null),
+            fbGet("teachers").catch(() => null),
+            fbGet("leaves").catch(() => null),
+            fbGet("meta/autoAbsentExemptions").catch(() => null)
+          ]);
+          if (rawCfg) state.settings.autoAbsent = normalizeAutoAbsent(rawCfg, now.dateStr);
+          if (teachers !== null) state.teachers = teachers || {};
+          if (leaves !== null) state.leaves = leaves || {};
+          if (exemptions !== null) state.exemptions = exemptions || {};
+          syncAutoBanner();
+        }
+
+        const cfg = state.settings.autoAbsent;
+        if (!cfg || !cfg.enabled) {
+          if (showNoChangeToast) toast("الرصد التلقائي متوقف حالياً — فعّله من الإعدادات");
+          return;
+        }
+
+        const candidateDates = getAutoAbsentCandidateDates(now, cfg);
+        let addedCount = 0;
+        const touchedDates = [];
+
+        for (const d of candidateDates) {
+          const initialMissing = findMissingTeachersLocal(d, cfg);
+          if (!initialMissing.length && !useFreshData) continue;
+
+          let freshDay = {};
+          try {
+            freshDay = (await fbGet(`attendance/${d}`)) || {};
+          } catch (e) {
+            continue;
+          }
+          state.attendance[d] = freshDay;
+
+          const missingNow = findMissingTeachersLocal(d, cfg);
+          if (!missingNow.length) continue;
+
+          const patchPayload = {};
+          missingNow.forEach(t => {
+            patchPayload[t.id] = {
+              id: t.id,
+              name: t.name,
+              phone: t.phone,
+              subject: t.subject || "",
+              date: d,
+              checkIn: "",
+              checkInStatus: "غياب",
+              status: "غياب",
+              lateMinutes: 0,
+              checkOut: "",
+              checkOutStatus: "",
+              earlyMinutes: 0,
+              overtimeMinutes: 0,
+              workMinutes: 0,
+              leaveId: "",
+              leaveType: "",
+              leaveReason: "",
+              source: "auto-absent",
+              updatedAt: epoch
+            };
+          });
+
+          await fbPatch(`attendance/${d}`, patchPayload);
+          state.attendance[d] = { ...freshDay, ...patchPayload };
+          addedCount += missingNow.length;
+          touchedDates.push(d);
+        }
+
+        if (addedCount > 0) {
+          renderDaily();
+          renderTeachers();
+          renderArchive();
+          toast(`الرصد التلقائي: تم تسجيل غياب تلقائي (${addedCount} سجل في ${touchedDates.length} يوم)`);
+        } else if (showNoChangeToast) {
+          toast("الفحص مكتمل: لا توجد حالات غياب جديدة لتسجيلها");
+        }
+      } catch (e) {
+        if (showNoChangeToast) toast("تعذر إتمام الفحص التلقائي");
+      } finally {
+        autoAbsentRunning = false;
+      }
+    }
+
+    function checkAutoAbsentTick() {
+      const cfg = state.settings.autoAbsent;
+      if (!cfg || !cfg.enabled || autoAbsentRunning) return;
+      const now = getBaghdadParts(getApproxServerEpoch());
+      const candidates = getAutoAbsentCandidateDates(now, cfg);
+      const hasAnyGap = candidates.some(d => findMissingTeachersLocal(d, cfg).length > 0);
+      if (hasAnyGap) {
+        runSmartAutoAbsent(false, true);
+      }
+    }
+
+    /* =========================================
+       GPS / GEOFENCING HELPERS
+    ========================================= */
+    function normalizeGeo(raw) {
+      const r = raw || {};
+      const lat = (r.lat !== null && r.lat !== undefined && r.lat !== "" && Number.isFinite(Number(r.lat))) ? Number(r.lat) : null;
+      const lng = (r.lng !== null && r.lng !== undefined && r.lng !== "" && Number.isFinite(Number(r.lng))) ? Number(r.lng) : null;
+      const radiusMeters = Math.max(20, parseInt(r.radiusMeters, 10) || 100);
+      return {
+        requireGps: r.requireGps !== false,
+        blockOutside: r.blockOutside !== false,
+        lat,
+        lng,
+        radiusMeters
+      };
+    }
+
+    function isGeoConfigured(geo) {
+      return !!(geo && typeof geo.lat === "number" && typeof geo.lng === "number" &&
+                Number.isFinite(geo.lat) && Number.isFinite(geo.lng));
+    }
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLng / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function requestGeoOnce(highAcc, timeout, maxAge) {
+      return new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({
+            lat: Number(pos.coords.latitude.toFixed(6)),
+            lng: Number(pos.coords.longitude.toFixed(6)),
+            acc: Math.round(pos.coords.accuracy || 0)
+          }),
+          err => reject(err),
+          { enableHighAccuracy: highAcc, timeout, maximumAge: maxAge }
+        );
+      });
+    }
+
+    async function getDevicePosition() {
+      if (!navigator.geolocation) throw { code: -1, message: "NO_GEO" };
+      try {
+        return await requestGeoOnce(true, 12000, 0);
+      } catch (err) {
+        if (err && err.code === 1) throw err;
+        return await requestGeoOnce(false, 10000, 30000);
+      }
+    }
+
+    function geoErrorToArabic(err) {
+      if (err && err.code === 1) {
+        return "يرجى السماح للمتصفح بالوصول إلى الموقع (GPS) ثم الضغط على إعادة المحاولة";
+      }
+      if (err && err.code === -1) {
+        return "متصفحك لا يدعم تحديد الموقع الجغرافي";
+      }
+      return "تعذر تحديد موقعك الحالي، تأكد من تشغيل خدمة الموقع (GPS) والإنترنت ثم أعد المحاولة";
+    }
+
+    async function evaluateLocation(geo, prefix, teacherName) {
+      let pos = null;
+      try {
+        pos = await getDevicePosition();
+      } catch (err) {
+        if (geo.requireGps) {
+          return { ok: false, errorMsg: geoErrorToArabic(err) };
+        }
+        return {
+          ok: true,
+          fields: {
+            [`${prefix}Lat`]: null,
+            [`${prefix}Lng`]: null,
+            [`${prefix}Acc`]: null,
+            [`${prefix}Dist`]: null,
+            [`${prefix}InRange`]: null,
+            [`${prefix}LocStatus`]: "غير متاح"
+          }
+        };
+      }
+
+      let dist = null;
+      let inRange = null;
+      let locStatus = "تم الحفظ";
+
+      if (isGeoConfigured(geo)) {
+        dist = haversineMeters(pos.lat, pos.lng, geo.lat, geo.lng);
+        inRange = dist <= geo.radiusMeters;
+        locStatus = inRange ? "داخل المعهد" : "خارج النطاق";
+        if (!inRange && geo.blockOutside) {
+          return {
+            ok: false,
+            errorMsg: `عذراً يا أستاذ ${teacherName}، موقعك الحالي خارج نطاق المعهد (المسافة التقريبية: ${dist} متر)`
+          };
+        }
+      }
+
+      return {
+        ok: true,
+        fields: {
+          [`${prefix}Lat`]: pos.lat,
+          [`${prefix}Lng`]: pos.lng,
+          [`${prefix}Acc`]: pos.acc,
+          [`${prefix}Dist`]: dist,
+          [`${prefix}InRange`]: inRange,
+          [`${prefix}LocStatus`]: locStatus
+        }
+      };
+    }
+
+    function mapUrl(lat, lng) {
+      if (typeof lat !== "number" || typeof lng !== "number" || !Number.isFinite(lat) || !Number.isFinite(lng)) return "";
+      return `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+    }
+
+    function renderLocPart(tag, lat, lng, dist, acc, locStatus) {
+      const url = mapUrl(lat, lng);
+      if (!url) {
+        return locStatus ? `<div style="font-size:0.75rem;color:var(--muted);">${esc(tag)}: ${esc(locStatus)}</div>` : "";
+      }
+      const cls = locStatus === "خارج النطاق" ? "b-red" : (locStatus === "داخل المعهد" ? "b-ok" : "b-sky");
+      const distTxt = typeof dist === "number" ? ` (${dist} م)` : "";
+      const accTxt = typeof acc === "number" && acc > 0 ? ` — الدقة التقريبية ±${acc} م` : "";
+      return `
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:2px 0;">
+          <span class="badge ${cls}" style="font-size:0.72rem;padding:2px 8px;">${esc(tag)}: ${esc(locStatus || "تم الحفظ")}${esc(distTxt)}</span>
+          <a class="map-link no-print" href="${url}" target="_blank" rel="noopener noreferrer" title="فتح على خريطة جوجل${esc(accTxt)}">
+            <i class="fa-solid fa-location-dot"></i> خريطة
+          </a>
+        </div>`;
+    }
+
+    function renderLocationCell(r) {
+      const inPart = renderLocPart("دخول", r.checkInLat, r.checkInLng, r.checkInDist, r.checkInAcc, r.checkInLocStatus);
+      const outPart = renderLocPart("خروج", r.checkOutLat, r.checkOutLng, r.checkOutDist, r.checkOutAcc, r.checkOutLocStatus);
+      if (!inPart && !outPart) return "—";
+      return inPart + outPart;
     }
 
     function classifyCheckIn(totalMin, sch) {
@@ -1189,7 +1845,7 @@
       el.textContent = msg;
       el.classList.remove("hide");
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add("hide"), 3200);
+      el._t = setTimeout(() => el.classList.add("hide"), 3800);
     }
 
     function downloadCSV(filename, headers, rows) {
@@ -1224,16 +1880,18 @@
       });
     }
 
-    function showScanMessage(text, iconClass, circleClass) {
+    function showScanMessage(text, iconClass, circleClass, showRetry = false) {
       const circle = document.getElementById("scanMsgIcon");
       circle.className = `scan-icon-circle ${circleClass || "ic-ok"}`;
       circle.innerHTML = `<i class="fa-solid ${iconClass || "fa-check"}"></i>`;
       document.getElementById("scanMsgText").textContent = text;
+      document.getElementById("scanRetryBtn").classList.toggle("hide", !showRetry);
       showScanPane("scanMessage");
     }
 
     async function runScanFlow() {
       document.getElementById("scanScreen").classList.remove("hide");
+      document.getElementById("scanLoadingText").textContent = "جاري التحقق...";
       showScanPane("scanLoading");
 
       if (IS_RESET_SCAN) {
@@ -1266,6 +1924,7 @@
         ]);
 
         const sch = { ...DEFAULT_SCHEDULE, ...((settings && settings.schedule) || {}) };
+        const geo = normalizeGeo(settings && settings.geo);
         const mode = (settings && settings.scanMode === "checkout") ? "checkout" : "checkin";
         const teacherName = (teacherData && teacherData.name) ? teacherData.name : profile.name;
         const teacherSubject = (teacherData && teacherData.subject) ? teacherData.subject : (profile.subject || "");
@@ -1283,26 +1942,37 @@
             showScanMessage(`تم تسجيل خروجك مسبقاً يا أستاذ ${teacherName} في الساعة ${fmt12(existing.checkOut)}`, "fa-circle-info", "ic-warn");
             return;
           }
-          const outClass = classifyCheckOut(now.totalMin, sch);
-          const workMinutes = (existing && existing.checkIn) ? Math.max(0, now.totalMin - parseHM(existing.checkIn)) : 0;
+
+          document.getElementById("scanLoadingText").textContent = "جاري تحديد الموقع الجغرافي...";
+          const locRes = await evaluateLocation(geo, "checkOut", teacherName);
+          if (!locRes.ok) {
+            showScanMessage(locRes.errorMsg, "fa-location-crosshairs", "ic-err", true);
+            return;
+          }
+
+          const freshEpoch = await getServerEpochMs();
+          const freshNow = getBaghdadParts(freshEpoch);
+          const outClass = classifyCheckOut(freshNow.totalMin, sch);
+          const workMinutes = (existing && existing.checkIn) ? Math.max(0, freshNow.totalMin - parseHM(existing.checkIn)) : 0;
           const patchData = {
             id: profile.id,
             name: teacherName,
             phone: profile.phone,
             subject: teacherSubject,
-            date: now.dateStr,
-            checkOut: now.hm,
-            checkOutSec: now.hms,
+            date: freshNow.dateStr,
+            checkOut: freshNow.hm,
+            checkOutSec: freshNow.hms,
             checkOutStatus: outClass.status,
             earlyMinutes: outClass.earlyMinutes,
             overtimeMinutes: outClass.overtimeMinutes,
             workMinutes,
             noCheckIn: !(existing && existing.checkIn),
-            updatedAt: epoch
+            updatedAt: freshEpoch,
+            ...locRes.fields
           };
           if (!(existing && existing.status)) patchData.status = "غير مسجل دخول";
-          await fbPatch(path, patchData);
-          showScanMessage(`تم تسجيل خروجك يا أستاذ ${teacherName} في الساعة ${fmt12(now.hm)}`, "fa-right-from-bracket", "ic-sky");
+          await fbPatch(`attendance/${freshNow.dateStr}/${profile.id}`, patchData);
+          showScanMessage(`تم تسجيل خروجك يا أستاذ ${teacherName} في الساعة ${fmt12(freshNow.hm)}`, "fa-right-from-bracket", "ic-sky");
           return;
         }
 
@@ -1311,15 +1981,24 @@
           return;
         }
 
-        const inClass = classifyCheckIn(now.totalMin, sch);
+        document.getElementById("scanLoadingText").textContent = "جاري تحديد الموقع الجغرافي...";
+        const locRes = await evaluateLocation(geo, "checkIn", teacherName);
+        if (!locRes.ok) {
+          showScanMessage(locRes.errorMsg, "fa-location-crosshairs", "ic-err", true);
+          return;
+        }
+
+        const freshEpoch = await getServerEpochMs();
+        const freshNow = getBaghdadParts(freshEpoch);
+        const inClass = classifyCheckIn(freshNow.totalMin, sch);
         const record = {
           id: profile.id,
           name: teacherName,
           phone: profile.phone,
           subject: teacherSubject,
-          date: now.dateStr,
-          checkIn: now.hm,
-          checkInSec: now.hms,
+          date: freshNow.dateStr,
+          checkIn: freshNow.hm,
+          checkInSec: freshNow.hms,
           checkInStatus: inClass.status,
           status: inClass.status,
           lateMinutes: inClass.lateMinutes,
@@ -1333,14 +2012,15 @@
           leaveType: "",
           leaveReason: "",
           source: "qr",
-          updatedAt: epoch
+          updatedAt: freshEpoch,
+          ...locRes.fields
         };
-        await fbPut(path, record);
+        await fbPut(`attendance/${freshNow.dateStr}/${profile.id}`, record);
 
         const icColor = inClass.status === "حضور طبيعي" ? "ic-ok" : (inClass.status === "متأخر" ? "ic-warn" : "ic-err");
-        showScanMessage(`تم تسجيل حضورك يا أستاذ ${teacherName} في الساعة ${fmt12(now.hm)}`, "fa-check", icColor);
+        showScanMessage(`تم تسجيل حضورك يا أستاذ ${teacherName} في الساعة ${fmt12(freshNow.hm)}`, "fa-check", icColor);
       } catch (e) {
-        showScanMessage("تعذر الاتصال بقاعدة البيانات", "fa-triangle-exclamation", "ic-err");
+        showScanMessage("تعذر الاتصال بقاعدة البيانات", "fa-triangle-exclamation", "ic-err", true);
       }
     }
 
@@ -1438,40 +2118,67 @@
       document.getElementById("tmMonth").value = now.monthStr;
 
       await refreshAllData();
-      setInterval(updateClock, 15000);
+      setInterval(() => {
+        updateClock();
+        checkAutoAbsentTick();
+      }, 60000);
       updateClock();
     }
 
     function updateClock() {
-      const n = getBaghdadParts(Date.now());
+      const n = getBaghdadParts(getApproxServerEpoch());
       document.getElementById("liveClockAdmin").textContent = `توقيت بغداد: ${n.dateStr} — ${fmt12(n.hm)}`;
     }
 
     async function refreshAllData() {
       try {
-        const [settings, teachers, attendance, leaves] = await Promise.all([
-          fbGet("settings"), fbGet("teachers"), fbGet("attendance"), fbGet("leaves")
+        const [epoch, settings, teachers, attendance, leaves, exemptions] = await Promise.all([
+          getServerEpochMs(),
+          fbGet("settings"),
+          fbGet("teachers"),
+          fbGet("attendance"),
+          fbGet("leaves"),
+          fbGet("meta/autoAbsentExemptions").catch(() => null)
         ]);
+        const todayStr = getBaghdadParts(epoch).dateStr;
+        const hadAutoCfg = !!(settings && settings.autoAbsent);
+        const normalizedAuto = normalizeAutoAbsent(settings && settings.autoAbsent, todayStr);
+
         if (settings) {
           state.settings = {
             instituteName: settings.instituteName || "معهد كامبريدج البريطاني",
             scanMode: settings.scanMode === "checkout" ? "checkout" : "checkin",
             schedule: { ...DEFAULT_SCHEDULE, ...(settings.schedule || {}) },
+            geo: normalizeGeo(settings.geo),
+            autoAbsent: normalizedAuto,
             admin: settings.admin || null
           };
+        } else {
+          state.settings.autoAbsent = normalizedAuto;
         }
         state.teachers = teachers || {};
         state.attendance = attendance || {};
         state.leaves = leaves || {};
+        state.exemptions = exemptions || {};
+
+        if (!hadAutoCfg) {
+          await fbPut("settings/autoAbsent", normalizedAuto).catch(() => null);
+        }
+
         syncBranding();
         syncModeBanner();
+        syncAutoBanner();
+        syncGeoAlert();
         populateTeacherSelects();
         populateSettingsForm();
         renderDaily();
         renderTeachers();
         renderLeaves();
         renderArchive();
+        updateClock();
         toast("تم تحديث البيانات");
+
+        await runSmartAutoAbsent(false, false);
       } catch (e) {
         toast("تعذر جلب البيانات من Firebase");
       }
@@ -1485,6 +2192,10 @@
       document.getElementById("loginInstTitle").textContent = n;
     }
 
+    function syncGeoAlert() {
+      document.getElementById("geoNotSetAlert").classList.toggle("hide", isGeoConfigured(state.settings.geo));
+    }
+
     function syncModeBanner() {
       const banner = document.getElementById("modeBanner");
       const title = document.getElementById("modeTitle");
@@ -1493,13 +2204,13 @@
       if (state.settings.scanMode === "checkout") {
         banner.className = "mode-banner is-out";
         title.innerHTML = `<i class="fa-solid fa-right-from-bracket" style="color:var(--gold);"></i> وضع الباركود الحالي: تسجيل خروج`;
-        desc.textContent = "أي أستاذ يمسح الباركود الآن سيتم تسجيل خروجه واحتساب المبكر أو الطبيعي أو العمل الإضافي.";
+        desc.textContent = "أي أستاذ يمسح الباركود الآن سيتم تسجيل خروجه مع حفظ الموقع واحتساب المبكر أو الطبيعي أو الإضافي.";
         btn.className = "btn btn-success";
         btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> إرجاع المسح إلى (حضور)`;
       } else {
         banner.className = "mode-banner is-in";
         title.innerHTML = `<i class="fa-solid fa-circle-dot" style="color:var(--success);"></i> وضع الباركود الحالي: تسجيل حضور`;
-        desc.textContent = "أي أستاذ يمسح الباركود الآن سيتم تسجيل حضوره (يُسمح مرة واحدة فقط لكل أستاذ يومياً).";
+        desc.textContent = "أي أستاذ يمسح الباركود الآن سيتم تسجيل حضوره مع حفظ الموقع الجغرافي (مرة واحدة فقط في اليوم).";
         btn.className = "btn btn-gold";
         btn.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> تحويل المسح الآن إلى (خروج)`;
       }
@@ -1527,7 +2238,7 @@
         teachers: "دليل الأساتذة وسجلاتهم الخاصة",
         leaves: "إدارة الإجازات والأسباب",
         archive: "الأرشيف الشهري والتقارير المفصلة",
-        settings: "إعدادات النظام والأوقات"
+        settings: "إعدادات النظام والموقع والرصد التلقائي"
       };
       document.getElementById("pageTitle").textContent = titles[tab] || "";
       document.getElementById("sidebar").classList.remove("open");
@@ -1581,7 +2292,7 @@
     }
 
     function printSection(subtitle) {
-      document.getElementById("printSub").textContent = `${subtitle} | تاريخ الطباعة: ${getBaghdadParts(Date.now()).dateStr}`;
+      document.getElementById("printSub").textContent = `${subtitle} | تاريخ الطباعة: ${getBaghdadParts(getApproxServerEpoch()).dateStr}`;
       document.body.classList.remove("print-poster", "print-teacher");
       window.print();
     }
@@ -1607,13 +2318,15 @@
     }
 
     function renderDaily() {
-      selectedDate = document.getElementById("dailyDate").value || getBaghdadParts(Date.now()).dateStr;
+      selectedDate = document.getElementById("dailyDate").value || getBaghdadParts(getApproxServerEpoch()).dateStr;
       const q = document.getElementById("dailySearch").value.trim().toLowerCase();
       const sf = document.getElementById("dailyStatusFilter").value;
       const all = getDailyRows(selectedDate);
       const filtered = all.filter(r => {
         const matchQ = !q || (r.name || "").toLowerCase().includes(q) || (r.id || "").includes(q) || (r.subject || "").toLowerCase().includes(q);
-        const matchS = !sf || r.status === sf || r.checkOutStatus === sf;
+        const matchS = !sf || r.status === sf || r.checkOutStatus === sf ||
+          (sf === "غياب تلقائي" && r.status === "غياب" && r.source === "auto-absent") ||
+          (sf === "خارج النطاق" && (r.checkInLocStatus === "خارج النطاق" || r.checkOutLocStatus === "خارج النطاق"));
         return matchQ && matchS;
       });
 
@@ -1622,6 +2335,7 @@
       const late = all.filter(r => r.status === "متأخر").length;
       const absent = all.filter(r => r.status === "غياب").length;
       const onLeave = all.filter(r => r.status === "إجازة").length;
+      const outsideCount = all.filter(r => r.checkInLocStatus === "خارج النطاق" || r.checkOutLocStatus === "خارج النطاق").length;
       const totalOT = all.reduce((s, r) => s + (r.overtimeMinutes || 0), 0);
 
       document.getElementById("dailyKpis").innerHTML = `
@@ -1630,12 +2344,13 @@
         <div class="kpi"><div><small>متأخر</small><strong style="color:var(--gold);">${late}</strong></div><div class="kpi-icon" style="background:rgba(217,119,6,0.14);color:var(--gold);"><i class="fa-solid fa-clock"></i></div></div>
         <div class="kpi"><div><small>غياب</small><strong style="color:var(--danger);">${absent}</strong></div><div class="kpi-icon" style="background:rgba(220,38,38,0.12);color:var(--danger);"><i class="fa-solid fa-user-xmark"></i></div></div>
         <div class="kpi"><div><small>إجازات</small><strong style="color:var(--sky);">${onLeave}</strong></div><div class="kpi-icon" style="background:rgba(2,132,199,0.12);color:var(--sky);"><i class="fa-solid fa-calendar-minus"></i></div></div>
-        <div class="kpi"><div><small>العمل الإضافي اليوم</small><strong style="font-size:1.25rem;color:var(--sky);">${fmtDur(totalOT)}</strong></div><div class="kpi-icon" style="background:rgba(2,132,199,0.12);color:var(--sky);"><i class="fa-solid fa-business-time"></i></div></div>
+        <div class="kpi"><div><small>خارج النطاق</small><strong style="color:${outsideCount > 0 ? "var(--danger)" : "var(--muted)"};">${outsideCount}</strong></div><div class="kpi-icon" style="background:rgba(220,38,38,0.1);color:var(--danger);"><i class="fa-solid fa-location-crosshairs"></i></div></div>
+        <div class="kpi"><div><small>العمل الإضافي اليوم</small><strong style="font-size:1.22rem;color:var(--sky);">${fmtDur(totalOT)}</strong></div><div class="kpi-icon" style="background:rgba(2,132,199,0.12);color:var(--sky);"><i class="fa-solid fa-business-time"></i></div></div>
       `;
 
       const tbody = document.getElementById("dailyTableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:26px;">لا توجد سجلات لهذا اليوم</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:26px;">لا توجد سجلات لهذا اليوم</td></tr>`;
         return;
       }
 
@@ -1644,12 +2359,13 @@
           <td><strong>${esc(r.name)}</strong><br><small style="color:var(--muted);">${esc(r.phone || r.id)}</small></td>
           <td>${esc(r.subject || "—")}</td>
           <td>${r.checkIn ? fmt12(r.checkIn) : "—"}</td>
-          <td>${statusBadge(r.status)}${r.leaveReason ? `<br><small style="color:var(--muted);">${esc(r.leaveReason)}</small>` : ""}</td>
+          <td>${statusBadge(r.status)}${renderAutoTag(r)}${r.leaveReason ? `<br><small style="color:var(--muted);">${esc(r.leaveReason)}</small>` : ""}</td>
           <td>${r.lateMinutes ? `<span style="color:var(--gold);font-weight:700;">${fmtDur(r.lateMinutes)}</span>` : "—"}</td>
           <td>${r.checkOut ? fmt12(r.checkOut) : "—"}</td>
           <td>${r.checkOutStatus ? statusBadge(r.checkOutStatus) : "—"}</td>
           <td>${r.overtimeMinutes ? `<span style="color:var(--sky);font-weight:700;">${fmtDur(r.overtimeMinutes)}</span>` : "—"}</td>
           <td>${r.workMinutes ? fmtDur(r.workMinutes) : "—"}</td>
+          <td>${renderLocationCell(r)}</td>
           <td class="no-print" style="white-space:nowrap;">
             ${!r.checkOut && r.status !== "إجازة" && r.status !== "غياب" ? `<button class="btn btn-gold btn-sm" title="تسجيل خروج يدوي" onclick="manualCheckout('${esc(selectedDate)}','${esc(r.id)}')"><i class="fa-solid fa-right-from-bracket"></i></button>` : ""}
             <button class="btn btn-sm" title="سجل الأستاذ" onclick="openTeacherModal('${esc(r.id)}')"><i class="fa-solid fa-folder-open"></i></button>
@@ -1660,7 +2376,7 @@
     }
 
     async function manualCheckout(dateStr, teacherId) {
-      const n = getBaghdadParts(Date.now());
+      const n = getBaghdadParts(getApproxServerEpoch());
       const rec = (state.attendance[dateStr] || {})[teacherId];
       if (!rec) return;
       const out = classifyCheckOut(n.totalMin, state.settings.schedule);
@@ -1668,7 +2384,7 @@
       const patch = {
         checkOut: n.hm, checkOutStatus: out.status,
         earlyMinutes: out.earlyMinutes, overtimeMinutes: out.overtimeMinutes,
-        workMinutes, updatedAt: Date.now()
+        workMinutes, checkOutLocStatus: "يدوي (الإدارة)", updatedAt: Date.now()
       };
       try {
         await fbPatch(`attendance/${dateStr}/${teacherId}`, patch);
@@ -1680,21 +2396,31 @@
     }
 
     async function deleteAttendance(dateStr, teacherId) {
-      if (!confirm("هل تريد حذف هذا السجل؟")) return;
+      const rec = (state.attendance[dateStr] || {})[teacherId];
+      const isAuto = !!(rec && rec.source === "auto-absent");
+      const msg = isAuto
+        ? "هذا غياب تلقائي. عند حذفه لن يعيد النظام تسجيل الأستاذ غائباً تلقائياً لهذا اليوم. متابعة الحذف؟"
+        : "هل تريد حذف هذا السجل؟";
+      if (!confirm(msg)) return;
       try {
         await fbDelete(`attendance/${dateStr}/${teacherId}`);
+        if (isAuto) {
+          await fbPut(`meta/autoAbsentExemptions/${dateStr}/${teacherId}`, true);
+          if (!state.exemptions[dateStr]) state.exemptions[dateStr] = {};
+          state.exemptions[dateStr][teacherId] = true;
+        }
         if (state.attendance[dateStr]) delete state.attendance[dateStr][teacherId];
         renderDaily();
         renderArchive();
         renderTeachers();
-        toast("تم حذف السجل");
+        toast(isAuto ? "تم حذف الغياب التلقائي واستثناء اليوم" : "تم حذف السجل");
       } catch (e) { toast("تعذر الحذف"); }
     }
 
     async function markUnrecordedAbsent() {
       const d = selectedDate;
       const dayObj = state.attendance[d] || {};
-      const missing = Object.values(state.teachers).filter(t => !dayObj[t.id]);
+      const missing = Object.values(state.teachers).filter(t => t.active !== false && !dayObj[t.id] && !hasLeaveOnDate(t.id, d));
       if (!missing.length) { toast("جميع الأساتذة لديهم سجل لهذا اليوم"); return; }
       if (!confirm(`سيتم تسجيل (${missing.length}) أستاذ غير مسجلين كغياب في تاريخ ${d}. متابعة؟`)) return;
       try {
@@ -1719,12 +2445,18 @@
     function exportDailyCSV() {
       const rows = getDailyRows(selectedDate).map(r => [
         r.name, r.phone || r.id, r.subject || "", r.date,
-        r.checkIn ? fmt12(r.checkIn) : "", r.status || "", r.lateMinutes || 0,
+        r.checkIn ? fmt12(r.checkIn) : "", r.status || "", sourceLabel(r.source), r.lateMinutes || 0,
+        r.checkInLocStatus || "", r.checkInDist ?? "", mapUrl(r.checkInLat, r.checkInLng),
         r.checkOut ? fmt12(r.checkOut) : "", r.checkOutStatus || "", r.overtimeMinutes || 0,
+        r.checkOutLocStatus || "", r.checkOutDist ?? "", mapUrl(r.checkOutLat, r.checkOutLng),
         r.workMinutes || 0, r.leaveReason || ""
       ]);
       downloadCSV(`attendance_${selectedDate}.csv`,
-        ["الاسم", "الهاتف", "المادة", "التاريخ", "الحضور", "الحالة", "دقائق التأخير", "الخروج", "حالة الخروج", "دقائق الإضافي", "دقائق الدوام", "سبب الإجازة"],
+        ["الاسم", "الهاتف", "المادة", "التاريخ", "الحضور", "الحالة", "المصدر", "دقائق التأخير",
+         "حالة موقع الدخول", "مسافة الدخول (م)", "خريطة الدخول",
+         "الخروج", "حالة الخروج", "دقائق الإضافي",
+         "حالة موقع الخروج", "مسافة الخروج (م)", "خريطة الخروج",
+         "دقائق الدوام", "سبب الإجازة"],
         rows);
     }
 
@@ -1750,7 +2482,7 @@
 
     function renderTeachers() {
       const q = document.getElementById("teacherSearch").value.trim().toLowerCase();
-      const month = document.getElementById("teacherStatsMonth").value || getBaghdadParts(Date.now()).monthStr;
+      const month = document.getElementById("teacherStatsMonth").value || getBaghdadParts(getApproxServerEpoch()).monthStr;
       const list = Object.values(state.teachers)
         .filter(t => !q || (t.name || "").toLowerCase().includes(q) || (t.id || "").includes(q) || (t.subject || "").toLowerCase().includes(q))
         .sort((a, b) => (a.name || "").localeCompare(b.name || "", "ar"));
@@ -1832,7 +2564,7 @@
       const existing = state.teachers[phone] || {};
       const data = {
         id: phone, name, phone, subject, notes, active: true,
-        createdAt: existing.createdAt || Date.now(), updatedAt: Date.now()
+        createdAt: existing.createdAt || getApproxServerEpoch(), updatedAt: getApproxServerEpoch()
       };
       try {
         await fbPut(`teachers/${phone}`, data);
@@ -1856,7 +2588,7 @@
     }
 
     function exportTeachersCSV() {
-      const month = document.getElementById("teacherStatsMonth").value || getBaghdadParts(Date.now()).monthStr;
+      const month = document.getElementById("teacherStatsMonth").value || getBaghdadParts(getApproxServerEpoch()).monthStr;
       const rows = Object.values(state.teachers).map(t => {
         const s = computeTeacherStats(t.id, month);
         return [t.name, t.phone, t.subject || "", s.present, s.late, s.absent, s.leave, s.earlyOut, s.lateMin, s.otMin, s.workMin];
@@ -1871,7 +2603,7 @@
       const t = state.teachers[id] || { name: "أستاذ محذوف", phone: id, subject: "" };
       document.getElementById("tmName").textContent = `السجل الخاص: ${t.name}`;
       document.getElementById("tmSub").textContent = `${t.subject || "—"} | هاتف: ${t.phone || id}`;
-      document.getElementById("tmMonth").value = document.getElementById("teacherStatsMonth").value || getBaghdadParts(Date.now()).monthStr;
+      document.getElementById("tmMonth").value = document.getElementById("teacherStatsMonth").value || getBaghdadParts(getApproxServerEpoch()).monthStr;
       renderTeacherModalBody();
       document.getElementById("teacherModal").classList.remove("hide");
     }
@@ -1882,7 +2614,7 @@
 
     function renderTeacherModalBody() {
       const id = state.activeTeacherId;
-      const month = document.getElementById("tmMonth").value || getBaghdadParts(Date.now()).monthStr;
+      const month = document.getElementById("tmMonth").value || getBaghdadParts(getApproxServerEpoch()).monthStr;
       const st = computeTeacherStats(id, month);
 
       document.getElementById("tmKpis").innerHTML = `
@@ -1904,14 +2636,15 @@
         <tr>
           <td><strong>${esc(r.date)}</strong></td>
           <td>${r.checkIn ? fmt12(r.checkIn) : "—"}</td>
-          <td>${statusBadge(r.status)}</td>
+          <td>${statusBadge(r.status)}${renderAutoTag(r)}</td>
           <td>${r.lateMinutes ? fmtDur(r.lateMinutes) : "—"}</td>
           <td>${r.checkOut ? fmt12(r.checkOut) : "—"}</td>
           <td>${r.checkOutStatus ? statusBadge(r.checkOutStatus) : "—"}</td>
           <td>${r.overtimeMinutes ? fmtDur(r.overtimeMinutes) : "—"}</td>
+          <td>${renderLocationCell(r)}</td>
           <td>${esc(r.leaveReason || "—")}</td>
         </tr>
-      `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد سجلات في هذا الشهر</td></tr>`;
+      `).join("") : `<tr><td colspan="9" style="text-align:center;color:var(--muted);">لا توجد سجلات في هذا الشهر</td></tr>`;
 
       const lvs = Object.values(state.leaves)
         .filter(l => l.teacherId === id && ((l.startDate || "").startsWith(month) || (l.endDate || "").startsWith(month)))
@@ -1928,10 +2661,19 @@
       Object.entries(state.attendance).sort().forEach(([date, recs]) => {
         if (date.startsWith(month) && recs && recs[id]) {
           const r = recs[id];
-          rows.push([date, r.checkIn ? fmt12(r.checkIn) : "", r.status, r.lateMinutes || 0, r.checkOut ? fmt12(r.checkOut) : "", r.checkOutStatus || "", r.overtimeMinutes || 0, r.leaveReason || ""]);
+          rows.push([
+            date, r.checkIn ? fmt12(r.checkIn) : "", r.status, sourceLabel(r.source), r.lateMinutes || 0,
+            r.checkInLocStatus || "", r.checkInDist ?? "", mapUrl(r.checkInLat, r.checkInLng),
+            r.checkOut ? fmt12(r.checkOut) : "", r.checkOutStatus || "", r.overtimeMinutes || 0,
+            r.checkOutLocStatus || "", r.checkOutDist ?? "", mapUrl(r.checkOutLat, r.checkOutLng),
+            r.leaveReason || ""
+          ]);
         }
       });
-      downloadCSV(`teacher_${id}_${month}.csv`, ["التاريخ", "الحضور", "الحالة", "دقائق التأخير", "الخروج", "حالة الخروج", "دقائق الإضافي", "سبب الإجازة"], rows);
+      downloadCSV(`teacher_${id}_${month}.csv`,
+        ["التاريخ", "الحضور", "الحالة", "المصدر", "دقائق التأخير", "موقع الدخول", "مسافة الدخول (م)", "خريطة الدخول",
+         "الخروج", "حالة الخروج", "دقائق الإضافي", "موقع الخروج", "مسافة الخروج (م)", "خريطة الخروج", "سبب الإجازة"],
+        rows);
     }
 
     function printTeacherProfile() {
@@ -2059,7 +2801,7 @@
     }
 
     function renderArchive() {
-      const month = document.getElementById("archiveMonth").value || getBaghdadParts(Date.now()).monthStr;
+      const month = document.getElementById("archiveMonth").value || getBaghdadParts(getApproxServerEpoch()).monthStr;
       const tf = document.getElementById("archiveTeacherFilter").value;
 
       let totPresent = 0, totLate = 0, totAbsent = 0, totLeave = 0, totLateMin = 0, totOT = 0, totEarlyOut = 0;
@@ -2127,17 +2869,18 @@
             <td><strong>${esc(r.date)}</strong></td>
             <td>${esc(r.name)}</td>
             <td>${r.checkIn ? fmt12(r.checkIn) : "—"}</td>
-            <td>${statusBadge(r.status)}</td>
+            <td>${statusBadge(r.status)}${renderAutoTag(r)}</td>
             <td>${r.lateMinutes ? fmtDur(r.lateMinutes) : "—"}</td>
             <td>${r.checkOut ? fmt12(r.checkOut) : "—"}</td>
             <td>${r.checkOutStatus ? statusBadge(r.checkOutStatus) : "—"}</td>
             <td>${r.overtimeMinutes ? fmtDur(r.overtimeMinutes) : "—"}</td>
+            <td>${renderLocationCell(r)}</td>
             <td>${esc(r.leaveReason || "—")}</td>
           </tr>`).join("");
         container.innerHTML = `
           <table>
-            <thead><tr><th>التاريخ</th><th>الأستاذ</th><th>الحضور</th><th>الحالة</th><th>التأخير</th><th>الخروج</th><th>حالة الخروج</th><th>الإضافي</th><th>سبب الإجازة</th></tr></thead>
-            <tbody>${rowsHtml || `<tr><td colspan="9" style="text-align:center;color:var(--muted);">لا توجد سجلات لهذا الشهر</td></tr>`}</tbody>
+            <thead><tr><th>التاريخ</th><th>الأستاذ</th><th>الحضور</th><th>الحالة</th><th>التأخير</th><th>الخروج</th><th>حالة الخروج</th><th>الإضافي</th><th>الموقع</th><th>سبب الإجازة</th></tr></thead>
+            <tbody>${rowsHtml || `<tr><td colspan="10" style="text-align:center;color:var(--muted);">لا توجد سجلات لهذا الشهر</td></tr>`}</tbody>
           </table>`;
         return;
       }
@@ -2156,7 +2899,7 @@
     }
 
     function exportActiveArchiveCSV() {
-      const month = document.getElementById("archiveMonth").value || getBaghdadParts(Date.now()).monthStr;
+      const month = document.getElementById("archiveMonth").value || getBaghdadParts(getApproxServerEpoch()).monthStr;
       const tf = document.getElementById("archiveTeacherFilter").value;
       if (state.archiveSub === "summary") {
         const ids = tf ? [tf] : Object.keys(state.teachers);
@@ -2180,18 +2923,75 @@
         if (!date.startsWith(month) || !recs) return;
         Object.values(recs).forEach(r => {
           if (tf && r.id !== tf) return;
-          rows.push([date, r.name, r.checkIn ? fmt12(r.checkIn) : "", r.status, r.lateMinutes || 0, r.checkOut ? fmt12(r.checkOut) : "", r.checkOutStatus || "", r.overtimeMinutes || 0, r.leaveReason || ""]);
+          rows.push([
+            date, r.name, r.checkIn ? fmt12(r.checkIn) : "", r.status, sourceLabel(r.source), r.lateMinutes || 0,
+            r.checkInLocStatus || "", r.checkInDist ?? "", mapUrl(r.checkInLat, r.checkInLng),
+            r.checkOut ? fmt12(r.checkOut) : "", r.checkOutStatus || "", r.overtimeMinutes || 0,
+            r.checkOutLocStatus || "", r.checkOutDist ?? "", mapUrl(r.checkOutLat, r.checkOutLng),
+            r.leaveReason || ""
+          ]);
         });
       });
-      downloadCSV(`monthly_details_${month}.csv`, ["التاريخ", "الأستاذ", "الحضور", "الحالة", "دقائق التأخير", "الخروج", "حالة الخروج", "دقائق الإضافي", "سبب الإجازة"], rows);
+      downloadCSV(`monthly_details_${month}.csv`,
+        ["التاريخ", "الأستاذ", "الحضور", "الحالة", "المصدر", "دقائق التأخير", "موقع الدخول", "مسافة الدخول (م)", "خريطة الدخول",
+         "الخروج", "حالة الخروج", "دقائق الإضافي", "موقع الخروج", "مسافة الخروج (م)", "خريطة الخروج", "سبب الإجازة"],
+        rows);
     }
 
     /* =========================================
-       SETTINGS
+       SETTINGS, AUTO-ABSENT & GEO CONFIGURATION
     ========================================= */
+    function renderHolidaysList() {
+      const box = document.getElementById("holidaysList");
+      const list = (state.settings.autoAbsent && state.settings.autoAbsent.holidays) || [];
+      if (!list.length) {
+        box.innerHTML = `<span style="color:var(--muted);font-size:0.82rem;">لا توجد عطل رسمية مضافة بعد.</span>`;
+        return;
+      }
+      box.innerHTML = list.map(h => `
+        <span class="holiday-chip">
+          <span>${esc(h.date)} — ${esc(h.note || "عطلة رسمية")}</span>
+          <button type="button" title="إزالة" onclick="removeHoliday('${esc(h.date)}')"><i class="fa-solid fa-xmark"></i></button>
+        </span>
+      `).join("");
+    }
+
+    async function addHoliday() {
+      const dateVal = document.getElementById("holidayDateInput").value;
+      const noteVal = document.getElementById("holidayNoteInput").value.trim() || "عطلة رسمية";
+      if (!dateVal) { alert("اختر تاريخ العطلة أولاً."); return; }
+      const list = [...(state.settings.autoAbsent.holidays || [])];
+      if (list.some(h => h.date === dateVal)) { toast("هذا التاريخ مضاف مسبقاً ضمن العطل"); return; }
+      list.push({ date: dateVal, note: noteVal });
+      list.sort((a, b) => a.date.localeCompare(b.date));
+      try {
+        await fbPut("settings/autoAbsent/holidays", list);
+        state.settings.autoAbsent.holidays = list;
+        document.getElementById("holidayDateInput").value = "";
+        document.getElementById("holidayNoteInput").value = "";
+        renderHolidaysList();
+        syncAutoBanner();
+        toast("تمت إضافة العطلة الرسمية");
+      } catch (e) { toast("تعذر حفظ العطلة"); }
+    }
+
+    async function removeHoliday(dateVal) {
+      const list = (state.settings.autoAbsent.holidays || []).filter(h => h.date !== dateVal);
+      try {
+        await fbPut("settings/autoAbsent/holidays", list);
+        state.settings.autoAbsent.holidays = list;
+        renderHolidaysList();
+        syncAutoBanner();
+        toast("تم حذف العطلة من القائمة");
+      } catch (e) { toast("تعذر الحذف"); }
+    }
+
     function populateSettingsForm() {
       const s = state.settings;
       const sc = s.schedule;
+      const g = normalizeGeo(s.geo);
+      const aa = s.autoAbsent || DEFAULT_AUTO_ABSENT;
+
       document.getElementById("setInstName").value = s.instituteName || "";
       document.getElementById("setNormalInStart").value = sc.normalInStart;
       document.getElementById("setNormalInEnd").value = sc.normalInEnd;
@@ -2199,10 +2999,92 @@
       document.getElementById("setEarlyOutStart").value = sc.earlyOutStart;
       document.getElementById("setNormalOutStart").value = sc.normalOutStart;
       document.getElementById("setNormalOutEnd").value = sc.normalOutEnd;
+
+      document.getElementById("setRequireGps").checked = g.requireGps;
+      document.getElementById("setBlockOutside").checked = g.blockOutside;
+      document.getElementById("setGeoLat").value = g.lat !== null ? g.lat : "";
+      document.getElementById("setGeoLng").value = g.lng !== null ? g.lng : "";
+      document.getElementById("setGeoRadius").value = g.radiusMeters;
+
+      document.getElementById("setAutoEnabled").checked = aa.enabled;
+      document.getElementById("setAutoCutoff").value = aa.cutoffTime || "20:05";
+      document.getElementById("setAutoStartDate").value = aa.startDate || getBaghdadParts(getApproxServerEpoch()).dateStr;
+      document.getElementById("workdaysContainer").innerHTML = WORKDAY_DEFS.map(w => `
+        <label class="wd-chip">
+          <input type="checkbox" id="wd-${w.day}" ${aa.workDays.includes(w.day) ? "checked" : ""}>
+          <span>${w.label}</span>
+        </label>
+      `).join("");
+      renderHolidaysList();
+
       document.getElementById("setAdminUser").value = (s.admin && s.admin.username) ? s.admin.username : "Admin";
     }
 
+    async function saveAutoAbsentSettings() {
+      const enabled = document.getElementById("setAutoEnabled").checked;
+      const cutoffTime = document.getElementById("setAutoCutoff").value || "20:05";
+      const startDate = document.getElementById("setAutoStartDate").value || getBaghdadParts(getApproxServerEpoch()).dateStr;
+      const workDays = WORKDAY_DEFS.filter(w => {
+        const el = document.getElementById(`wd-${w.day}`);
+        return el && el.checked;
+      }).map(w => w.day);
+
+      if (enabled && workDays.length === 0) {
+        alert("اختر يوم دوام واحد على الأقل لتفعيل الرصد التلقائي.");
+        return;
+      }
+
+      const payload = {
+        enabled,
+        cutoffTime,
+        startDate,
+        workDays,
+        holidays: state.settings.autoAbsent.holidays || []
+      };
+      try {
+        await fbPut("settings/autoAbsent", payload);
+        state.settings.autoAbsent = payload;
+        syncAutoBanner();
+        toast("تم حفظ إعدادات الرصد التلقائي للغياب");
+        if (enabled) await runSmartAutoAbsent(false, true);
+      } catch (e) { toast("تعذر حفظ إعدادات الرصد التلقائي"); }
+    }
+
+    async function captureInstituteLocation() {
+      toast("جاري التقاط موقعك الحالي...");
+      try {
+        const pos = await getDevicePosition();
+        document.getElementById("setGeoLat").value = pos.lat;
+        document.getElementById("setGeoLng").value = pos.lng;
+        toast(`تم التقاط الموقع (دقة تقريبية ±${pos.acc} م) — اضغط حفظ الإعدادات لتثبيته`);
+      } catch (err) {
+        alert(geoErrorToArabic(err));
+      }
+    }
+
+    function previewInstituteMap() {
+      const latRaw = document.getElementById("setGeoLat").value.trim();
+      const lngRaw = document.getElementById("setGeoLng").value.trim();
+      if (!latRaw || !lngRaw) { alert("أدخل الإحداثيات أو اضغط زر التقاط موقعي الحالي أولاً."); return; }
+      const url = mapUrl(Number(latRaw), Number(lngRaw));
+      if (!url) { alert("قيم الإحداثيات غير صالحة."); return; }
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
     async function saveGeneralSettings() {
+      const latRaw = document.getElementById("setGeoLat").value.trim();
+      const lngRaw = document.getElementById("setGeoLng").value.trim();
+      let lat = null, lng = null;
+      if (latRaw !== "" || lngRaw !== "") {
+        lat = Number(latRaw);
+        lng = Number(lngRaw);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+          alert("يرجى إدخال قيم خط عرض وخط طول صحيحة (مثال: 30.5085 و 47.7834).");
+          return;
+        }
+      }
+      const radiusMeters = Math.max(20, parseInt(document.getElementById("setGeoRadius").value, 10) || 100);
+
       const payload = {
         instituteName: document.getElementById("setInstName").value.trim() || "معهد كامبريدج البريطاني",
         schedule: {
@@ -2212,13 +3094,21 @@
           earlyOutStart: document.getElementById("setEarlyOutStart").value || "17:00",
           normalOutStart: document.getElementById("setNormalOutStart").value || "19:00",
           normalOutEnd: document.getElementById("setNormalOutEnd").value || "20:00"
+        },
+        geo: {
+          requireGps: document.getElementById("setRequireGps").checked,
+          blockOutside: document.getElementById("setBlockOutside").checked,
+          lat,
+          lng,
+          radiusMeters
         }
       };
       try {
         await fbPatch("settings", payload);
         state.settings = { ...state.settings, ...payload };
         syncBranding();
-        toast("تم حفظ الإعدادات وأوقات الدوام");
+        syncGeoAlert();
+        toast("تم حفظ الإعدادات والموقع الجغرافي");
       } catch (e) { toast("تعذر حفظ الإعدادات"); }
     }
 
@@ -2240,7 +3130,7 @@
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `attendance_backup_${getBaghdadParts(Date.now()).dateStr}.json`;
+      a.download = `attendance_backup_${getBaghdadParts(getApproxServerEpoch()).dateStr}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
     }
@@ -2269,6 +3159,9 @@
       document.getElementById("loginScreen").classList.remove("hide");
       document.getElementById("loginPass").addEventListener("keydown", e => { if (e.key === "Enter") attemptLogin(); });
       document.addEventListener("keydown", e => { if (e.key === "Escape") closeQrOverlay(); });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && sessionStorage.getItem(CONFIG.SESSION_KEY)) checkAutoAbsentTick();
+      });
 
       if (sessionStorage.getItem(CONFIG.SESSION_KEY)) enterApp();
     })();
